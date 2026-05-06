@@ -1,0 +1,346 @@
+# ─────────────────────────────────────────────────
+#  City / Restaurant / Menu / Graph Data
+# ─────────────────────────────────────────────────
+
+CITIES = {
+
+    # ════════════════════════════════════════════
+    "Chennai": {
+        "center": [13.0827, 80.2707],
+        "zoom": 12,
+        "banner": "🌊 Marina Beach City",
+        "restaurants": [
+            {
+                "id": "chn_r1",
+                "name": "Murugan Idli Shop",
+                "area": "T. Nagar",
+                "cuisine": "South Indian",
+                "rating": 4.5,
+                "delivery_time": "25-30",
+                "min_order": 100,
+                "emoji": "🍚",
+                "node_id": 1,
+                "menu": [
+                    {"id":"ci1","name":"Idli (2 pcs)","price":40,"emoji":"🍚","desc":"Soft steamed rice cakes with sambar & chutney"},
+                    {"id":"ci2","name":"Masala Dosa","price":80,"emoji":"🫓","desc":"Crispy golden dosa with spiced potato filling"},
+                    {"id":"ci3","name":"Medu Vada","price":50,"emoji":"🍩","desc":"Crispy fried lentil donuts, served hot"},
+                    {"id":"ci4","name":"Ven Pongal","price":70,"emoji":"🥣","desc":"Comforting rice-lentil dish with pepper & ghee"},
+                    {"id":"ci5","name":"Filter Coffee","price":30,"emoji":"☕","desc":"Strong authentic South Indian filter coffee"},
+                    {"id":"ci6","name":"Sambar Rice","price":90,"emoji":"🍲","desc":"Steaming sambar ladled over rice"},
+                ]
+            },
+            {
+                "id": "chn_r2",
+                "name": "Anjappar Chettinad",
+                "area": "Anna Nagar",
+                "cuisine": "Chettinad",
+                "rating": 4.3,
+                "delivery_time": "35-40",
+                "min_order": 200,
+                "emoji": "🍛",
+                "node_id": 2,
+                "menu": [
+                    {"id":"ci7","name":"Chettinad Chicken Curry","price":280,"emoji":"🍗","desc":"Fiery authentic chettinad masala chicken"},
+                    {"id":"ci8","name":"Mutton Biryani","price":320,"emoji":"🍛","desc":"Fragrant layered biryani with tender mutton"},
+                    {"id":"ci9","name":"Paneer Pepper Fry","price":200,"emoji":"🧀","desc":"Paneer tossed in Chettinad pepper masala"},
+                    {"id":"ci10","name":"Appam & Stew","price":120,"emoji":"🥞","desc":"Lacy rice appam with vegetable coconut stew"},
+                    {"id":"ci11","name":"Chettinad Rasam","price":40,"emoji":"🥣","desc":"Tangy, peppery thin soup"},
+                    {"id":"ci12","name":"Kavuni Arisi","price":80,"emoji":"🍮","desc":"Black rice pudding, Chettinad dessert"},
+                ]
+            },
+            {
+                "id": "chn_r3",
+                "name": "Pizza Paradise",
+                "area": "Adyar",
+                "cuisine": "Italian / Fast Food",
+                "rating": 4.1,
+                "delivery_time": "30-35",
+                "min_order": 150,
+                "emoji": "🍕",
+                "node_id": 3,
+                "menu": [
+                    {"id":"ci13","name":"Margherita Pizza","price":220,"emoji":"🍕","desc":"Classic tomato, basil & mozzarella"},
+                    {"id":"ci14","name":"Paneer Tikka Pizza","price":260,"emoji":"🍕","desc":"Desi fusion with tandoori paneer"},
+                    {"id":"ci15","name":"Pasta Arrabiata","price":180,"emoji":"🍝","desc":"Spicy tomato pasta — Italian heat"},
+                    {"id":"ci16","name":"Garlic Bread","price":90,"emoji":"🥖","desc":"Buttery toasted garlic baguette"},
+                    {"id":"ci17","name":"Tiramisu","price":150,"emoji":"🍰","desc":"Classic Italian coffee dessert"},
+                    {"id":"ci18","name":"Fresh Lime Soda","price":50,"emoji":"🥤","desc":"Chilled lime with soda"},
+                ]
+            }
+        ],
+        "graph": {
+            "nodes": {
+                1:  {"name":"Murugan Idli (T.Nagar)",  "lat":13.0418,"lng":80.2341,"type":"restaurant"},
+                2:  {"name":"Anjappar (Anna Nagar)",   "lat":13.0827,"lng":80.2101,"type":"restaurant"},
+                3:  {"name":"Pizza Paradise (Adyar)",  "lat":13.0012,"lng":80.2565,"type":"restaurant"},
+                4:  {"name":"Junction — Vadapalani",   "lat":13.0524,"lng":80.2120,"type":"junction"},
+                5:  {"name":"Junction — Guindy",       "lat":13.0068,"lng":80.2206,"type":"junction"},
+                6:  {"name":"Junction — Kodambakkam",  "lat":13.0532,"lng":80.2290,"type":"junction"},
+                7:  {"name":"Velachery",               "lat":12.9815,"lng":80.2180,"type":"customer"},
+                8:  {"name":"Tambaram",                "lat":12.9249,"lng":80.1000,"type":"customer"},
+                9:  {"name":"Porur",                   "lat":13.0358,"lng":80.1573,"type":"customer"},
+                10: {"name":"Mylapore",                "lat":13.0368,"lng":80.2676,"type":"customer"},
+            },
+            "edges": [
+                (1,6,3),(1,10,4),(2,4,4),(2,6,5),(3,5,3),(3,10,5),
+                (4,6,2),(4,9,7),(5,7,4),(5,8,9),(6,5,6),(6,7,7),(7,8,8),(9,8,12)
+            ]
+        },
+        "delivery_areas": {7:"Velachery",8:"Tambaram",9:"Porur",10:"Mylapore"}
+    },
+
+    # ════════════════════════════════════════════
+    "Bengaluru": {
+        "center": [12.9716, 77.5946],
+        "zoom": 12,
+        "banner": "🌿 Garden City",
+        "restaurants": [
+            {
+                "id": "blr_r1",
+                "name": "MTR 1924",
+                "area": "Lalbagh Road",
+                "cuisine": "South Indian",
+                "rating": 4.8,
+                "delivery_time": "20-25",
+                "min_order": 100,
+                "emoji": "🍽️",
+                "node_id": 1,
+                "menu": [
+                    {"id":"bi1","name":"Rava Idli","price":60,"emoji":"🍚","desc":"MTR's famous soft rava idli"},
+                    {"id":"bi2","name":"Benne Masala Dosa","price":90,"emoji":"🫓","desc":"Butter-loaded crispy masala dosa"},
+                    {"id":"bi3","name":"Kesari Bath","price":50,"emoji":"🟡","desc":"Sweet semolina halwa with saffron"},
+                    {"id":"bi4","name":"Khara Bath","price":55,"emoji":"🍛","desc":"Spiced upma with vegetables"},
+                    {"id":"bi5","name":"Filter Coffee","price":35,"emoji":"☕","desc":"Legendary Bangalore decoction coffee"},
+                    {"id":"bi6","name":"Poori Sagu","price":80,"emoji":"🥞","desc":"Fluffy pooris with potato sagu"},
+                ]
+            },
+            {
+                "id": "blr_r2",
+                "name": "Meghana Foods",
+                "area": "Koramangala",
+                "cuisine": "Biryani & Kebabs",
+                "rating": 4.4,
+                "delivery_time": "30-35",
+                "min_order": 150,
+                "emoji": "🍛",
+                "node_id": 2,
+                "menu": [
+                    {"id":"bi7","name":"Chicken Dum Biryani","price":220,"emoji":"🍛","desc":"Slow-cooked aromatic dum biryani"},
+                    {"id":"bi8","name":"Mutton Biryani","price":280,"emoji":"🍛","desc":"Tender mutton, fragrant basmati"},
+                    {"id":"bi9","name":"Veg Biryani","price":180,"emoji":"🥗","desc":"Seasonal vegetables with basmati"},
+                    {"id":"bi10","name":"Chicken 65","price":200,"emoji":"🍗","desc":"Spicy deep-fried chicken bites"},
+                    {"id":"bi11","name":"Raita","price":40,"emoji":"🥛","desc":"Cool cucumber yogurt raita"},
+                    {"id":"bi12","name":"Gulab Jamun","price":70,"emoji":"🍮","desc":"Soft milk-solid dumplings in syrup"},
+                ]
+            },
+            {
+                "id": "blr_r3",
+                "name": "Truffles",
+                "area": "Indiranagar",
+                "cuisine": "American / Burgers",
+                "rating": 4.3,
+                "delivery_time": "25-30",
+                "min_order": 120,
+                "emoji": "🍔",
+                "node_id": 3,
+                "menu": [
+                    {"id":"bi13","name":"The Big Daddy Burger","price":250,"emoji":"🍔","desc":"Double patty beast burger"},
+                    {"id":"bi14","name":"Crispy Chicken Burger","price":220,"emoji":"🍔","desc":"Fried chicken in a brioche bun"},
+                    {"id":"bi15","name":"Loaded Fries","price":120,"emoji":"🍟","desc":"Fries with cheese sauce & jalapeños"},
+                    {"id":"bi16","name":"Chocolate Shake","price":140,"emoji":"🥤","desc":"Thick house-made chocolate milkshake"},
+                    {"id":"bi17","name":"Onion Rings","price":100,"emoji":"🧅","desc":"Beer-battered crispy rings"},
+                    {"id":"bi18","name":"BBQ Chicken Pizza","price":280,"emoji":"🍕","desc":"Smoky BBQ base with pulled chicken"},
+                ]
+            }
+        ],
+        "graph": {
+            "nodes": {
+                1:  {"name":"MTR 1924 (Lalbagh)",       "lat":12.9501,"lng":77.5830,"type":"restaurant"},
+                2:  {"name":"Meghana (Koramangala)",    "lat":12.9279,"lng":77.6271,"type":"restaurant"},
+                3:  {"name":"Truffles (Indiranagar)",   "lat":12.9784,"lng":77.6408,"type":"restaurant"},
+                4:  {"name":"Junction — Silk Board",    "lat":12.9172,"lng":77.6228,"type":"junction"},
+                5:  {"name":"Junction — Marathahalli",  "lat":12.9591,"lng":77.6974,"type":"junction"},
+                6:  {"name":"Junction — MG Road",       "lat":12.9757,"lng":77.6011,"type":"junction"},
+                7:  {"name":"Whitefield",               "lat":12.9698,"lng":77.7499,"type":"customer"},
+                8:  {"name":"Electronic City",          "lat":12.8458,"lng":77.6692,"type":"customer"},
+                9:  {"name":"Jayanagar",                "lat":12.9308,"lng":77.5832,"type":"customer"},
+                10: {"name":"Hebbal",                   "lat":13.0354,"lng":77.5970,"type":"customer"},
+            },
+            "edges": [
+                (1,6,4),(1,9,5),(2,4,3),(2,5,6),(3,5,5),(3,6,3),
+                (4,8,6),(4,9,4),(5,7,5),(5,8,7),(6,10,8),(6,9,6),(7,5,5),(8,4,6)
+            ]
+        },
+        "delivery_areas": {7:"Whitefield",8:"Electronic City",9:"Jayanagar",10:"Hebbal"}
+    },
+
+    # ════════════════════════════════════════════
+    "Mumbai": {
+        "center": [19.0760, 72.8777],
+        "zoom": 12,
+        "banner": "🌆 City of Dreams",
+        "restaurants": [
+            {
+                "id": "mum_r1",
+                "name": "Britannia & Co.",
+                "area": "Ballard Estate",
+                "cuisine": "Parsi",
+                "rating": 4.7,
+                "delivery_time": "35-40",
+                "min_order": 200,
+                "emoji": "🏛️",
+                "node_id": 1,
+                "menu": [
+                    {"id":"mi1","name":"Berry Pulao","price":380,"emoji":"🍛","desc":"Iconic Parsi rice with barberries & meat"},
+                    {"id":"mi2","name":"Chicken Dhansak","price":320,"emoji":"🥘","desc":"Lentil-chicken stew, Parsi classic"},
+                    {"id":"mi3","name":"Patra ni Machhi","price":420,"emoji":"🐟","desc":"Fish steamed in green chutney & banana leaf"},
+                    {"id":"mi4","name":"Sali Boti","price":350,"emoji":"🍖","desc":"Lamb curry topped with crispy potato straws"},
+                    {"id":"mi5","name":"Caramel Custard","price":120,"emoji":"🍮","desc":"Wobbling Parsi caramel custard"},
+                    {"id":"mi6","name":"Raspberry Soda","price":60,"emoji":"🥤","desc":"Britannia's signature house soda"},
+                ]
+            },
+            {
+                "id": "mum_r2",
+                "name": "Sardar Pav Bhaji",
+                "area": "Tardeo",
+                "cuisine": "Mumbai Street Food",
+                "rating": 4.5,
+                "delivery_time": "20-25",
+                "min_order": 100,
+                "emoji": "🥘",
+                "node_id": 2,
+                "menu": [
+                    {"id":"mi7","name":"Special Pav Bhaji","price":130,"emoji":"🥘","desc":"Mumbai's iconic buttery vegetable mash"},
+                    {"id":"mi8","name":"Vada Pav","price":40,"emoji":"🍔","desc":"The Mumbai burger — spicy potato vada"},
+                    {"id":"mi9","name":"Misal Pav","price":100,"emoji":"🌶️","desc":"Sprouted moth bean curry with pav"},
+                    {"id":"mi10","name":"Bhel Puri","price":60,"emoji":"🥗","desc":"Puffed rice chaat — light & tangy"},
+                    {"id":"mi11","name":"Kulfi Falooda","price":90,"emoji":"🍨","desc":"Rose falooda with pistachio kulfi"},
+                    {"id":"mi12","name":"Cutting Chai","price":20,"emoji":"🍵","desc":"Half cup of strong Mumbai chai"},
+                ]
+            },
+            {
+                "id": "mum_r3",
+                "name": "Trishna",
+                "area": "Kala Ghoda",
+                "cuisine": "Seafood",
+                "rating": 4.6,
+                "delivery_time": "40-45",
+                "min_order": 300,
+                "emoji": "🦞",
+                "node_id": 3,
+                "menu": [
+                    {"id":"mi13","name":"Butter Garlic Crab","price":750,"emoji":"🦀","desc":"Trishna's legendary crab dish"},
+                    {"id":"mi14","name":"Koliwada Prawns","price":520,"emoji":"🍤","desc":"Crispy spiced fried prawns, Mumbai style"},
+                    {"id":"mi15","name":"Bombil (Bombay Duck) Fry","price":200,"emoji":"🐟","desc":"Classic Bombay duck fried crispy"},
+                    {"id":"mi16","name":"Fish Curry Rice","price":280,"emoji":"🍛","desc":"Goan-style coconut fish curry"},
+                    {"id":"mi17","name":"Sol Kadhi","price":80,"emoji":"🥛","desc":"Cooling kokum coconut drink"},
+                    {"id":"mi18","name":"Modak","price":100,"emoji":"🍡","desc":"Steamed sweet rice dumpling"},
+                ]
+            }
+        ],
+        "graph": {
+            "nodes": {
+                1:  {"name":"Britannia (Ballard Est.)", "lat":18.9355,"lng":72.8394,"type":"restaurant"},
+                2:  {"name":"Sardar PB (Tardeo)",       "lat":19.0178,"lng":72.8129,"type":"restaurant"},
+                3:  {"name":"Trishna (Kala Ghoda)",     "lat":18.9322,"lng":72.8311,"type":"restaurant"},
+                4:  {"name":"Junction — Dadar",         "lat":19.0178,"lng":72.8478,"type":"junction"},
+                5:  {"name":"Junction — Andheri",       "lat":19.1136,"lng":72.8697,"type":"junction"},
+                6:  {"name":"Junction — Kurla",         "lat":19.0728,"lng":72.8826,"type":"junction"},
+                7:  {"name":"Powai",                    "lat":19.1197,"lng":72.9051,"type":"customer"},
+                8:  {"name":"Thane",                    "lat":19.2183,"lng":72.9781,"type":"customer"},
+                9:  {"name":"Worli",                    "lat":19.0130,"lng":72.8153,"type":"customer"},
+                10: {"name":"Juhu",                     "lat":19.1075,"lng":72.8263,"type":"customer"},
+            },
+            "edges": [
+                (1,4,6),(1,9,4),(2,4,5),(2,9,4),(3,4,7),(3,9,3),
+                (4,6,4),(4,9,5),(5,6,5),(5,7,4),(5,10,4),(6,7,6),(6,8,9),(7,8,7)
+            ]
+        },
+        "delivery_areas": {7:"Powai",8:"Thane",9:"Worli",10:"Juhu"}
+    },
+
+    # ════════════════════════════════════════════
+    "Delhi": {
+        "center": [28.6139, 77.2090],
+        "zoom": 11,
+        "banner": "🕌 Capital of India",
+        "restaurants": [
+            {
+                "id": "del_r1",
+                "name": "Karim's",
+                "area": "Jama Masjid",
+                "cuisine": "Mughlai",
+                "rating": 4.6,
+                "delivery_time": "40-45",
+                "min_order": 250,
+                "emoji": "🍖",
+                "node_id": 1,
+                "menu": [
+                    {"id":"di1","name":"Mutton Korma","price":420,"emoji":"🍖","desc":"Rich Mughal-era slow-cooked lamb"},
+                    {"id":"di2","name":"Seekh Kebab","price":300,"emoji":"🍢","desc":"Charcoal-grilled minced meat kebab"},
+                    {"id":"di3","name":"Nihari","price":360,"emoji":"🥘","desc":"Overnight slow-cooked meat stew"},
+                    {"id":"di4","name":"Butter Chicken","price":320,"emoji":"🍗","desc":"Delhi's famous tomato butter chicken"},
+                    {"id":"di5","name":"Tandoori Naan","price":40,"emoji":"🫓","desc":"Fresh-baked clay-oven naan"},
+                    {"id":"di6","name":"Shahi Tukda","price":120,"emoji":"🍮","desc":"Royal fried bread pudding in rabri"},
+                ]
+            },
+            {
+                "id": "del_r2",
+                "name": "Haldiram's",
+                "area": "Connaught Place",
+                "cuisine": "North Indian / Sweets",
+                "rating": 4.3,
+                "delivery_time": "20-25",
+                "min_order": 100,
+                "emoji": "🍱",
+                "node_id": 2,
+                "menu": [
+                    {"id":"di7","name":"Dal Makhani","price":180,"emoji":"🥘","desc":"Creamy overnight black lentils"},
+                    {"id":"di8","name":"Chole Bhature","price":130,"emoji":"🍽️","desc":"Spicy chickpea with puffed bhatura"},
+                    {"id":"di9","name":"Aloo Paratha","price":80,"emoji":"🫓","desc":"Stuffed potato flatbread with makhan"},
+                    {"id":"di10","name":"Rasgulla","price":60,"emoji":"🍡","desc":"Soft spongy cottage cheese balls"},
+                    {"id":"di11","name":"Sweet Lassi","price":70,"emoji":"🥛","desc":"Thick rose-flavoured cold lassi"},
+                    {"id":"di12","name":"Samosa (2 pcs)","price":30,"emoji":"🥟","desc":"Crispy potato-pea samosa"},
+                ]
+            },
+            {
+                "id": "del_r3",
+                "name": "Saravana Bhavan",
+                "area": "Rajouri Garden",
+                "cuisine": "South Indian",
+                "rating": 4.4,
+                "delivery_time": "25-30",
+                "min_order": 100,
+                "emoji": "🏪",
+                "node_id": 3,
+                "menu": [
+                    {"id":"di13","name":"Ghee Pongal","price":100,"emoji":"🥣","desc":"Ghee-drizzled rice-lentil comfort dish"},
+                    {"id":"di14","name":"Paper Roast Dosa","price":130,"emoji":"🫓","desc":"Wafer-thin crispy dosa"},
+                    {"id":"di15","name":"Uthappam","price":110,"emoji":"🥞","desc":"Thick rice pancake with toppings"},
+                    {"id":"di16","name":"Lemon Rice","price":90,"emoji":"🍋","desc":"Tangy turmeric lemon rice"},
+                    {"id":"di17","name":"Payasam","price":80,"emoji":"🍮","desc":"Sweet vermicelli kheer"},
+                    {"id":"di18","name":"Buttermilk","price":40,"emoji":"🥛","desc":"Salted spiced buttermilk"},
+                ]
+            }
+        ],
+        "graph": {
+            "nodes": {
+                1:  {"name":"Karim's (Jama Masjid)",    "lat":28.6507,"lng":77.2334,"type":"restaurant"},
+                2:  {"name":"Haldiram's (CP)",           "lat":28.6315,"lng":77.2167,"type":"restaurant"},
+                3:  {"name":"Saravana (Rajouri Gdn)",    "lat":28.6471,"lng":77.1204,"type":"restaurant"},
+                4:  {"name":"Junction — Lajpat Nagar",   "lat":28.5700,"lng":77.2430,"type":"junction"},
+                5:  {"name":"Junction — Noida Sec-18",   "lat":28.5700,"lng":77.3210,"type":"junction"},
+                6:  {"name":"Junction — Karol Bagh",     "lat":28.6518,"lng":77.1900,"type":"junction"},
+                7:  {"name":"Noida",                     "lat":28.5355,"lng":77.3910,"type":"customer"},
+                8:  {"name":"Gurgaon",                   "lat":28.4595,"lng":77.0266,"type":"customer"},
+                9:  {"name":"Dwarka",                    "lat":28.5921,"lng":77.0460,"type":"customer"},
+                10: {"name":"Rohini",                    "lat":28.7495,"lng":77.0626,"type":"customer"},
+            },
+            "edges": [
+                (1,4,7),(1,2,5),(2,6,4),(2,4,8),(3,6,5),(3,9,8),
+                (4,5,9),(4,9,11),(5,7,6),(6,9,9),(6,10,10),(6,3,5),(7,5,6),(9,8,12)
+            ]
+        },
+        "delivery_areas": {7:"Noida",8:"Gurgaon",9:"Dwarka",10:"Rohini"}
+    }
+}

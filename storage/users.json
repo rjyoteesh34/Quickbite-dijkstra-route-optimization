@@ -1,0 +1,56 @@
+{
+  "rjyoteesh12@gmail.com": {
+    "name": "Jyoteesh",
+    "phone": "08143222546",
+    "salt": "8076ed110990694736e79f8844b53fde",
+    "password_hash": "124e3e6609ce00509c2d178ba972ee430c32f71f3d13930e6b14325db4bb31c0"
+  },
+  "pt_test_33984@mail.com": {
+    "name": "PT User",
+    "phone": "9999999999",
+    "salt": "3f88872ba980e65dd965b86f8d5ae37b",
+    "password_hash": "c65fdf5b7e0a278132b76a430107a91a83e716efe594c8c2df06ba673ba7854c"
+  },
+  "pt_state_43527@mail.com": {
+    "name": "State User",
+    "phone": "9000000000",
+    "salt": "44239b14f8883e3000d648e4bd3b73a7",
+    "password_hash": "0e70604a272a79ecc6e0f83452c1ac8b22ee278d16ea244e1657f7e81746e3c7"
+  },
+  "lohith3320@gmail.com": {
+    "name": "Jyoteesh",
+    "phone": "08143222546",
+    "salt": "cd671044e278ac330b551659130af60e",
+    "password_hash": "b410f4f740e5214c967d90191c6a8eab99c570778003d4ec127fae8de3cd0e8e"
+  },
+  "rishitha1122@gmail.com": {
+    "name": "Rishitha",
+    "phone": "9063710299",
+    "salt": "c222edfba9620e682d0e3dba2b4adca6",
+    "password_hash": "ed284e7dc4c3e9a37381d65f74b5cb0e2d7df61f00bb1f639f3eea6603ec026a"
+  },
+  "lohith332@gmail.com": {
+    "name": "Jyoteesh",
+    "phone": "08143222546",
+    "salt": "60497cfc0fddbfbab0ad85c1411f6414",
+    "password_hash": "e9250e5b934061a3c48714b35d57c0fac64467b2f0ad067f3285656eba79b6a8"
+  },
+  "rishitha210@gmail.com": {
+    "name": "Rishitha",
+    "phone": "9063710299",
+    "salt": "d6e0dde3d0e2c717a2821b845ec04567",
+    "password_hash": "37c79c0ef07742253986c499d1fe2a329ad7fa88ac91c36e8e98fc47304706d8"
+  },
+  "rjyoteesh22@gmail.com": {
+    "name": "Jyoteesh",
+    "phone": "08143222546",
+    "salt": "d38f87022c2fc02629a621edbfb9c517",
+    "password_hash": "8acdb278a6f77cfffecf11d54ed52fd08a0af1445bcc96893aa3db52969a884c"
+  },
+  "rishitha21@gmail.com": {
+    "name": "Rishitha",
+    "phone": "9876543210",
+    "salt": "a22366cc33a839b8c177287d60db49da",
+    "password_hash": "4f4712fe61682376c4d124211cf6dafe18ec5dcda4f4b9e39667e6255a298cd4"
+  }
+}

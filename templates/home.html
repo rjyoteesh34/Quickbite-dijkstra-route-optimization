@@ -1,0 +1,2526 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>QuickBite — Order Food Online</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+      :root {
+        --or: #ff5200;
+        --or2: #ff7c32;
+        --or-bg: #fff5f0;
+        --dk: #1a1a2e;
+        --gray: #f4f4f4;
+        --bd: #e8e8e8;
+        --wh: #fff;
+        --mt: #888;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        background: var(--gray);
+        color: var(--dk);
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 4px;
+      }
+
+      /* ══ TOPBAR ══════════════════════════════════ */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 800;
+        background: var(--wh);
+        border-bottom: 1px solid var(--bd);
+        height: 64px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+      }
+      .logo {
+        font-size: 22px;
+        font-weight: 900;
+        color: var(--or);
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .logo span {
+        color: var(--dk);
+      }
+
+      .city-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border: 1.5px solid var(--bd);
+        border-radius: 10px;
+        background: #fafafa;
+        cursor: pointer;
+      }
+      .city-wrap:focus-within {
+        border-color: var(--or);
+      }
+      .city-wrap select {
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--dk);
+        outline: none;
+        cursor: pointer;
+        max-width: 110px;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .searchbar {
+        flex: 1;
+        max-width: 400px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f5f5f5;
+        border-radius: 10px;
+        padding: 9px 14px;
+        border: 1.5px solid transparent;
+        transition: all 0.2s;
+      }
+      .searchbar:focus-within {
+        background: var(--wh);
+        border-color: var(--or);
+      }
+      .searchbar input {
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        outline: none;
+        width: 100%;
+        color: var(--dk);
+        font-family: "Poppins", sans-serif;
+      }
+
+      .tb-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+      }
+      .tb-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        transition: all 0.2s;
+      }
+      .tb-btn.orange {
+        background: var(--or);
+        color: #fff;
+      }
+      .tb-btn.orange:hover {
+        background: #e64800;
+      }
+      .tb-btn.ghost {
+        background: var(--wh);
+        color: var(--dk);
+        border: 1.5px solid var(--bd);
+      }
+      .tb-btn.ghost:hover {
+        border-color: var(--or);
+        color: var(--or);
+      }
+      .cart-badge {
+        background: var(--wh);
+        color: var(--or);
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+        font-weight: 800;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--or);
+      }
+      .cart-badge.on {
+        display: flex;
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--or), var(--or2));
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ══ HERO ════════════════════════════════════ */
+      .hero {
+        background: linear-gradient(
+          120deg,
+          #ff5200 0%,
+          #ff7c32 60%,
+          #ffaa00 100%
+        );
+        padding: 30px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-place-photo {
+        position: absolute;
+        inset: 0;
+        opacity: 0.23;
+        background-size: cover;
+        background-position: center;
+        filter: saturate(1.05) contrast(1.02);
+        transform: scale(1.05);
+      }
+      .hero::after {
+        content: "🍔 🍕 🍛 🍜 🦞";
+        position: absolute;
+        right: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 28px;
+        opacity: 0.18;
+        letter-spacing: 10px;
+        white-space: nowrap;
+      }
+      .hero h2,
+      .hero p,
+      .algo-pill {
+        position: relative;
+        z-index: 2;
+      }
+      .hero h2 {
+        font-size: 24px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 4px;
+      }
+      .hero p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .algo-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .city-vibe {
+        position: absolute;
+        right: 20px;
+        bottom: 10px;
+        display: flex;
+        gap: 14px;
+        opacity: 0.26;
+        font-size: 28px;
+        pointer-events: none;
+      }
+      .city-vibe span {
+        animation: vibeFloat 3.4s ease-in-out infinite;
+      }
+      .city-vibe span:nth-child(2) {
+        animation-delay: 0.4s;
+      }
+      .city-vibe span:nth-child(3) {
+        animation-delay: 0.8s;
+      }
+      @keyframes vibeFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      /* ══ PAGE ════════════════════════════════════ */
+      .page {
+        padding: 22px 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* deliver bar */
+      .deliver-bar {
+        background: var(--wh);
+        border-radius: 12px;
+        border: 1.5px solid var(--bd);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        position: relative;
+        overflow: hidden;
+      }
+      .deliver-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          120deg,
+          transparent 0%,
+          rgba(255, 82, 0, 0.08) 42%,
+          transparent 100%
+        );
+        transform: translateX(-120%);
+        animation: deliverShine 2.5s linear infinite;
+      }
+      @keyframes deliverShine {
+        to {
+          transform: translateX(120%);
+        }
+      }
+      .area-vibe {
+        margin-left: 6px;
+        font-size: 15px;
+        opacity: 0.7;
+        white-space: nowrap;
+        animation: areaPulse 1.8s ease-in-out infinite;
+      }
+      @keyframes areaPulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 0.95;
+        }
+      }
+      .city-place-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 8px;
+        background: #fff;
+        border: 1px solid var(--bd);
+        border-radius: 20px;
+        padding: 4px 10px;
+        min-width: 148px;
+      }
+      .city-place-thumb {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+      }
+      .city-place-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--dk);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 94px;
+      }
+      .deliver-bar label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--mt);
+        white-space: nowrap;
+        text-transform: uppercase;
+      }
+      .deliver-bar select {
+        flex: 1;
+        border: 1.5px solid var(--bd);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s;
+        background: var(--gray);
+        font-family: "Poppins", sans-serif;
+      }
+      .deliver-bar select:focus {
+        border-color: var(--or);
+      }
+      .deliver-bar input {
+        flex: 1;
+        min-width: 220px;
+        border: 1.5px solid var(--bd);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s;
+        background: var(--gray);
+        font-family: "Poppins", sans-serif;
+      }
+      .deliver-bar input:focus {
+        border-color: var(--or);
+        background: var(--wh);
+      }
+
+      /* section heading */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .sec-head h3 {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1.5px solid var(--bd);
+        background: var(--wh);
+        cursor: pointer;
+        transition: all 0.18s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chip.on,
+      .chip:hover {
+        background: var(--or);
+        color: #fff;
+        border-color: var(--or);
+      }
+
+      /* ══ RESTAURANT CARDS ════════════════════════ */
+      .rest-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 18px;
+      }
+      .rest-card {
+        background: var(--wh);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        transition: all 0.25s;
+      }
+      .rest-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+        border-color: var(--or);
+      }
+      .rc-banner {
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 52px;
+        position: relative;
+      }
+      .rc-banner .star {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .rc-banner .discount-tag {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #ff5200;
+        color: #fff;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .rc-body {
+        padding: 14px 16px;
+      }
+      .rc-body h4 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .rc-cuisine {
+        font-size: 12px;
+        color: var(--mt);
+        margin-bottom: 8px;
+      }
+      .rc-meta {
+        display: flex;
+        gap: 14px;
+        font-size: 11px;
+        color: var(--mt);
+      }
+      .rc-area {
+        margin-top: 8px;
+        display: inline-block;
+        background: var(--or-bg);
+        color: var(--or);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 9px;
+        border-radius: 4px;
+      }
+
+      /* ══ MAP ════════════════════════════════════ */
+      .map-box {
+        background: var(--wh);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-top: 26px;
+        border: 1.5px solid var(--bd);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      }
+      .map-hdr {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .map-hdr h3 {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .algo-tag {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--or-bg);
+        color: var(--or);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 82, 0, 0.2);
+      }
+      #the-map {
+        height: 400px;
+        width: 100%;
+      }
+      .leaflet-routing-container {
+        display: none !important;
+      }
+
+      /* ══ ROUTE RESULT ════════════════════════════ */
+      .route-result {
+        background: linear-gradient(135deg, #ff5200, #ff8842);
+        border-radius: 16px;
+        padding: 20px;
+        color: #fff;
+        margin-top: 20px;
+        display: none;
+      }
+      .route-result.on {
+        display: block;
+      }
+      .rr-grid {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .rr-block .lbl {
+        font-size: 10px;
+        font-weight: 700;
+        opacity: 0.7;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .rr-block .val {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .rr-block .sub {
+        font-size: 12px;
+        opacity: 0.85;
+      }
+      .route-stops {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .rs-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 3px 0;
+        font-size: 12px;
+      }
+      .rs-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #fff;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .rs-line {
+        width: 1px;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.3);
+        margin: 2px 0 2px 4px;
+      }
+      .rs-row.on {
+        font-weight: 700;
+        color: #fff6d5;
+      }
+      .route-items {
+        margin-top: 12px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .route-items h4 {
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .route-items p {
+        font-size: 12px;
+        opacity: 0.95;
+        padding: 2px 0;
+      }
+
+      /* ══ OVERLAY + PANELS ════════════════════════ */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        z-index: 900;
+        display: none;
+      }
+      .overlay.on {
+        display: block;
+      }
+      .panel {
+        position: fixed;
+        top: 0;
+        right: -520px;
+        width: 480px;
+        max-width: 100vw;
+        height: 100vh;
+        background: var(--wh);
+        z-index: 901;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+        transition: right 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .panel.on {
+        right: 0;
+      }
+      .pnl-hdr {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+      .pnl-hdr h3 {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .x-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: var(--gray);
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .x-btn:hover {
+        background: var(--or-bg);
+        color: var(--or);
+      }
+      .pnl-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 22px;
+      }
+
+      /* ══ MENU PANEL ══════════════════════════════ */
+      .menu-meta {
+        background: var(--or-bg);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+      }
+      .menu-meta h4 {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .menu-meta p {
+        font-size: 12px;
+        color: var(--mt);
+      }
+      .menu-layout {
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .menu-sections {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px;
+        max-height: 70vh;
+        overflow: auto;
+      }
+      .menu-sections h5 {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--mt);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+      }
+      .menu-sec-link {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: #fff;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        padding: 6px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--dk);
+        cursor: pointer;
+        margin-bottom: 7px;
+        font-family: "Poppins", sans-serif;
+      }
+      .menu-sec-link:hover {
+        border-color: var(--or);
+        color: var(--or);
+      }
+      .menu-groups {
+        min-width: 0;
+      }
+      .menu-group {
+        margin-bottom: 16px;
+      }
+      .menu-group h5 {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--or);
+        background: var(--or-bg);
+        border: 1px solid rgba(255, 82, 0, 0.2);
+        border-radius: 7px;
+        padding: 7px 10px;
+      }
+      .menu-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .menu-row:last-child {
+        border-bottom: none;
+      }
+      .moji {
+        font-size: 34px;
+        width: 44px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .mdet {
+        flex: 1;
+      }
+      .mdet h4 {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .mdet p {
+        font-size: 11px;
+        color: var(--mt);
+      }
+      .mprice {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--or);
+        white-space: nowrap;
+      }
+      .add-btn {
+        padding: 7px 15px;
+        background: var(--or);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: "Poppins", sans-serif;
+        transition: background 0.18s;
+      }
+      .add-btn:hover {
+        background: #e04800;
+      }
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qty button {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: var(--or-bg);
+        color: var(--or);
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .qty button:hover {
+        background: var(--or);
+        color: #fff;
+      }
+      .qty span {
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 18px;
+        text-align: center;
+      }
+
+      /* ══ CART PANEL ══════════════════════════════ */
+      .cart-rest-tag {
+        background: var(--or-bg);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--or);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cart-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .cart-row:last-child {
+        border-bottom: none;
+      }
+      .cart-emoji {
+        font-size: 26px;
+        flex-shrink: 0;
+      }
+      .cart-info {
+        flex: 1;
+      }
+      .cart-info h4 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .cart-info .cart-qty-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .cart-info .cart-qty-ctrl button {
+        width: 22px;
+        height: 22px;
+        border: none;
+        border-radius: 5px;
+        background: var(--or-bg);
+        color: var(--or);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .cart-info .cart-qty-ctrl button:hover {
+        background: var(--or);
+        color: #fff;
+      }
+      .cart-info .cart-qty-ctrl span {
+        font-size: 13px;
+        font-weight: 700;
+        min-width: 18px;
+        text-align: center;
+      }
+      .cart-price {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--or);
+        white-space: nowrap;
+      }
+      /* REMOVE button */
+      .cart-remove {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        color: #ccc;
+        transition: color 0.2s;
+        padding: 2px 4px;
+      }
+      .cart-remove:hover {
+        color: #ef4444;
+      }
+
+      .cart-summary {
+        border-top: 2px dashed var(--bd);
+        padding-top: 14px;
+        margin-top: 6px;
+      }
+      .sum-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--mt);
+        padding: 4px 0;
+      }
+      .sum-row.total-row {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--dk);
+        border-top: 1px solid var(--bd);
+        margin-top: 8px;
+        padding-top: 10px;
+      }
+
+      .proceed-btn {
+        width: 100%;
+        padding: 14px;
+        margin-top: 14px;
+        background: var(--or);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        box-shadow: 0 5px 18px rgba(255, 82, 0, 0.3);
+        transition: all 0.2s;
+      }
+      .proceed-btn:hover {
+        background: #e04800;
+        transform: translateY(-2px);
+      }
+      .proceed-btn:disabled {
+        background: #ccc;
+        box-shadow: none;
+        transform: none;
+        cursor: not-allowed;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--mt);
+      }
+      .empty-state .e-icon {
+        font-size: 52px;
+        margin-bottom: 12px;
+      }
+      .empty-state p {
+        font-size: 14px;
+      }
+
+      /* ══ ORDERS PANEL ════════════════════════════ */
+      .order-card {
+        border: 1.5px solid var(--bd);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+      }
+      .order-card:hover {
+        border-color: var(--or);
+      }
+      .oc-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 6px;
+      }
+      .oc-id {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--or);
+      }
+      .oc-status {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .oc-rest {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .oc-meta {
+        font-size: 12px;
+        color: var(--mt);
+      }
+      .oc-items {
+        font-size: 12px;
+        color: var(--dk);
+        margin-top: 5px;
+      }
+      .oc-foot {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--bd);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .oc-total {
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .route-btn {
+        padding: 6px 12px;
+        background: var(--or-bg);
+        color: var(--or);
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        transition: all 0.18s;
+      }
+      .route-btn:hover {
+        background: var(--or);
+        color: #fff;
+      }
+      .order-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .cancel-btn {
+        padding: 6px 12px;
+        background: #fff5f5;
+        color: #c62828;
+        border: 1px solid #ffcdd2;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        transition: all 0.18s;
+      }
+      .cancel-btn:hover {
+        background: #c62828;
+        color: #fff;
+        border-color: #c62828;
+      }
+      .oc-item-list {
+        margin-top: 6px;
+      }
+      .oc-item-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--dk);
+        padding: 2px 0;
+      }
+      .oc-item-line span:last-child {
+        color: #666;
+      }
+      .oc-item-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .item-cancel-btn {
+        padding: 2px 8px;
+        border-radius: 6px;
+        border: 1px solid #ffcdd2;
+        background: #fff5f5;
+        color: #c62828;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+      }
+      .item-cancel-btn:hover {
+        background: #c62828;
+        color: #fff;
+        border-color: #c62828;
+      }
+
+      /* ══ PROFILE ════════════════════════════════ */
+      .profile-big-av {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        background: linear-gradient(135deg, var(--or), var(--or2));
+        color: #fff;
+        font-size: 34px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pinfo {
+        background: var(--gray);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 10px;
+      }
+      .pinfo p:first-child {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--mt);
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+      .pinfo p:last-child {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .logout-a {
+        display: block;
+        text-align: center;
+        padding: 13px;
+        background: #fff5f5;
+        color: #c62828;
+        font-weight: 700;
+        border-radius: 12px;
+        border: 1.5px solid #ffcccc;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .logout-a:hover {
+        background: #c62828;
+        color: #fff;
+      }
+
+      /* ══ TOAST + LOADER ══════════════════════════ */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(90px);
+        background: var(--dk);
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 9999;
+        transition: transform 0.3s;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        white-space: nowrap;
+        max-width: 92vw;
+        text-align: center;
+      }
+      .toast.on {
+        transform: translateX(-50%) translateY(0);
+      }
+      .loader {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.88);
+        z-index: 9000;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .loader.on {
+        display: flex;
+      }
+      .spin {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 4px solid #fde8df;
+        border-top-color: var(--or);
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loader p {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--or);
+      }
+      .tap-pop {
+        outline: 2px solid rgba(255, 82, 0, 0.18);
+        outline-offset: 1px;
+      }
+      .ripple-host {
+        position: relative;
+        overflow: hidden;
+      }
+      .tap-ripple {
+        position: absolute;
+        border-radius: 999px;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 82, 0, 0.2) 60%,
+          rgba(255, 82, 0, 0) 100%
+        );
+        transform: translate(-50%, -50%) scale(0.15);
+        opacity: 0.9;
+        animation: rippleBoom 0.55s ease-out forwards;
+      }
+      @keyframes rippleBoom {
+        0% {
+          transform: translate(-50%, -50%) scale(0.15);
+          opacity: 0.85;
+        }
+        70% {
+          opacity: 0.35;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0;
+        }
+      }
+      .fx-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9998;
+      }
+      .fx-burst {
+        position: absolute;
+        left: 50%;
+        bottom: 100px;
+        font-size: 18px;
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+        animation: fxBurstUp 0.9s ease-out forwards;
+      }
+      @keyframes fxBurstUp {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0) scale(0.5);
+        }
+        22% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--x)), calc(-180px + var(--y)))
+            scale(1.15);
+        }
+      }
+      @media (max-width: 760px) {
+        .menu-layout {
+          grid-template-columns: 1fr;
+        }
+        .menu-sections {
+          position: static;
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══ TOPBAR ══ -->
+    <div class="topbar">
+      <a class="logo" href="/home">🍔 Quick<span>Bite</span></a>
+      <div class="city-wrap">
+        <span>📍</span>
+        <select id="city-sel" onchange="changeCity()">
+          {% for c in cities %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="searchbar">
+        <span style="font-size: 16px; color: #bbb">🔍</span>
+        <input
+          id="srch"
+          type="text"
+          placeholder="Search restaurants, dishes…"
+          oninput="doSearch()"
+        />
+      </div>
+      <div class="tb-right">
+        <button
+          class="tb-btn orange"
+          id="tb-cart-btn"
+          onclick="openPanel('pnl-cart')"
+        >
+          🛒 Cart <span class="cart-badge" id="cart-badge">0</span>
+        </button>
+        <button class="tb-btn ghost" onclick="openPanel('pnl-orders')">
+          📋 Orders
+        </button>
+        <button class="tb-btn ghost" onclick="openPanel('pnl-profile')">
+          <div class="avatar">{{ user.name[0]|upper }}</div>
+          {{ user.name.split()[0] }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ HERO ══ -->
+    <div class="hero">
+      <div class="hero-place-photo" id="hero-place-photo"></div>
+      <h2>Hungry? We've got you 🍽️</h2>
+      <p>Order from the best restaurants, delivered to your door.</p>
+      <div class="algo-pill">
+        ⚡ Dijkstra's Algorithm — Real-time shortest delivery route
+      </div>
+      <div class="city-vibe" id="city-vibe"></div>
+    </div>
+
+    <!-- ══ MAIN PAGE ══ -->
+    <div class="page">
+      <div class="deliver-bar">
+        <span style="font-size: 20px">🏠</span>
+        <label>Deliver to:</label>
+        <select id="area-sel" onchange="onAreaChange()">
+          <option value="">— Select your area —</option>
+        </select>
+        <input
+          id="address-input"
+          type="text"
+          placeholder="House / Apt / Street / Landmark"
+          oninput="refreshCart()"
+        />
+        <span class="area-vibe" id="area-vibe">🏙️</span>
+        <div class="city-place-badge" title="City famous place">
+          <div class="city-place-thumb" id="city-place-thumb"></div>
+          <div class="city-place-name" id="city-place-name">City Place</div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>Restaurants near you</h3>
+        <div class="chips">
+          <span class="chip on" onclick="setFilter(this, 'all')">All</span>
+          <span class="chip" onclick="setFilter(this, 'South Indian')"
+            >South Indian</span
+          >
+          <span class="chip" onclick="setFilter(this, 'Biryani')">Biryani</span>
+          <span class="chip" onclick="setFilter(this, 'Fast Food')"
+            >Fast Food</span
+          >
+          <span class="chip" onclick="setFilter(this, 'Seafood')">Seafood</span>
+          <span class="chip" onclick="setFilter(this, 'Mughlai')">Mughlai</span>
+          <span class="chip" onclick="setFilter(this, 'Parsi')">Parsi</span>
+        </div>
+      </div>
+
+      <div class="rest-grid" id="rest-grid"></div>
+
+      <div class="map-box">
+        <div class="map-hdr">
+          <h3>🗺️ Live Delivery Map</h3>
+          <span class="algo-tag">⚡ Dijkstra's Shortest Path</span>
+        </div>
+        <div id="the-map"></div>
+      </div>
+
+      <div class="route-result" id="route-result"></div>
+    </div>
+
+    <!-- ══ OVERLAY ══ -->
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <!-- Menu panel -->
+    <div class="panel" id="pnl-menu">
+      <div class="pnl-hdr">
+        <h3 id="pnl-menu-title">Menu</h3>
+        <button class="x-btn" onclick="closeAll()">✕</button>
+      </div>
+      <div class="pnl-body" id="pnl-menu-body"></div>
+    </div>
+
+    <!-- Cart panel -->
+    <div class="panel" id="pnl-cart">
+      <div class="pnl-hdr">
+        <h3>🛒 Your Cart</h3>
+        <button class="x-btn" onclick="closeAll()">✕</button>
+      </div>
+      <div class="pnl-body" id="pnl-cart-body">
+        <div class="empty-state">
+          <div class="e-icon">🛒</div>
+          <p>Your cart is empty</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders panel -->
+    <div class="panel" id="pnl-orders">
+      <div class="pnl-hdr">
+        <h3>📋 My Orders</h3>
+        <button class="x-btn" onclick="closeAll()">✕</button>
+      </div>
+      <div class="pnl-body" id="pnl-orders-body">
+        <div class="empty-state">
+          <div class="e-icon">📋</div>
+          <p>No orders yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile panel -->
+    <div class="panel" id="pnl-profile">
+      <div class="pnl-hdr">
+        <h3>👤 Profile</h3>
+        <button class="x-btn" onclick="closeAll()">✕</button>
+      </div>
+      <div class="pnl-body">
+        <div style="text-align: center; margin-bottom: 20px">
+          <div class="profile-big-av">{{ user.name[0]|upper }}</div>
+          <h3 style="font-size: 18px; font-weight: 700">{{ user.name }}</h3>
+          <p style="font-size: 13px; color: var(--mt)">{{ user.email }}</p>
+        </div>
+        <div class="pinfo">
+          <p>Selected City</p>
+          <p id="prof-city">—</p>
+        </div>
+        <div class="pinfo">
+          <p>Total Orders</p>
+          <p id="prof-orders">0 orders</p>
+        </div>
+        <a href="/logout" class="logout-a">🚪 Logout</a>
+      </div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spin"></div>
+      <p id="loader-msg">Loading…</p>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="fx-layer" id="fx-layer"></div>
+
+    <!-- ══ JS ══ -->
+    <script>
+      const GRADS = [
+        "linear-gradient(135deg,#ff5200,#ff8c42)",
+        "linear-gradient(135deg,#7c3aed,#a78bfa)",
+        "linear-gradient(135deg,#0ea5e9,#38bdf8)",
+        "linear-gradient(135deg,#16a34a,#4ade80)",
+        "linear-gradient(135deg,#d97706,#fcd34d)",
+        "linear-gradient(135deg,#dc2626,#f87171)",
+      ];
+      function grad(s) {
+        let h = 0;
+        for (let c of s) h = (h * 31 + c.charCodeAt(0)) % GRADS.length;
+        return GRADS[h];
+      }
+      const DISCOUNTS = [
+        "20% OFF",
+        "FLAT ₹50",
+        "FREE DELIVERY",
+        "BOGO DEAL",
+        "15% OFF",
+        "₹30 OFF",
+      ];
+      function disc(s) {
+        let h = 0;
+        for (let c of s) h = (h * 17 + c.charCodeAt(0)) % DISCOUNTS.length;
+        return DISCOUNTS[h];
+      }
+
+      let CITY = "{{ cities[0] }}",
+        cityInfo = null,
+        mapData = null;
+      let mapInst = null,
+        routeLyr = [];
+      let cart = {}; // iid->{rid,rname,remoji,price,name,emoji,qty}
+      let filter = "all";
+      let activeRouteOrderId = null,
+        activeRoutePoll = null;
+      const CITY_VIBES = {
+        Chennai: ["🏛️", "🌊", "🛕"],
+        Bengaluru: ["🌿", "💻", "☕"],
+        Mumbai: ["🌆", "🚆", "🎬"],
+        Delhi: ["🕌", "🏰", "🛣️"],
+        Hyderabad: ["🕌", "💎", "🍲"],
+        Kolkata: ["🌉", "🎭", "📚"],
+      };
+      const CITY_PLACE_MEDIA = {
+        Chennai: {
+          place: "Marina Beach",
+          image:
+            "https://images.unsplash.com/photo-1597047084897-51e81819a499?auto=format&fit=crop&w=1400&q=80",
+        },
+        Bengaluru: {
+          place: "Vidhana Soudha",
+          image:
+            "https://images.unsplash.com/photo-1622308644420-b20142dc993c?auto=format&fit=crop&w=1400&q=80",
+        },
+        Mumbai: {
+          place: "Gateway of India",
+          image:
+            "https://images.unsplash.com/photo-1595658658481-d53d3f999875?auto=format&fit=crop&w=1400&q=80",
+        },
+        Delhi: {
+          place: "India Gate",
+          image:
+            "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1400&q=80",
+        },
+        Hyderabad: {
+          place: "Charminar",
+          image:
+            "https://images.unsplash.com/photo-1627894483216-2138af692e32?auto=format&fit=crop&w=1400&q=80",
+        },
+        Kolkata: {
+          place: "Howrah Bridge",
+          image:
+            "https://images.unsplash.com/photo-1558431382-27e303142255?auto=format&fit=crop&w=1400&q=80",
+        },
+      };
+
+      // ── Boot ──
+      window.addEventListener("DOMContentLoaded", async () => {
+        initMap();
+        await loadCity(CITY);
+      });
+
+      function initMap() {
+        mapInst = L.map("the-map").setView([20.5937, 78.9629], 5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap",
+          maxZoom: 19,
+        }).addTo(mapInst);
+      }
+
+      async function loadCity(city) {
+        showLoader("Loading " + city + "…");
+        CITY = city;
+        document.getElementById("prof-city").textContent = city;
+        const [ci, md] = await Promise.all([
+          fetch("/api/city/" + city).then((r) => r.json()),
+          fetch("/api/mapdata/" + city).then((r) => r.json()),
+        ]);
+        cityInfo = ci;
+        mapData = md;
+        const sel = document.getElementById("area-sel");
+        sel.innerHTML = '<option value="">— Select your area —</option>';
+        Object.entries(ci.delivery_areas).forEach(
+          ([k, v]) => (sel.innerHTML += `<option value="${k}">${v}</option>`),
+        );
+        renderCityVibe(city);
+        updateAreaVibe();
+        renderRests();
+        drawBase();
+        hideLoader();
+      }
+
+      function renderCityVibe(city) {
+        const wrap = document.getElementById("city-vibe");
+        const icons = CITY_VIBES[city] || ["🏙️", "🍽️", "🛵"];
+        wrap.innerHTML = icons.map((i) => `<span>${i}</span>`).join("");
+        const media = CITY_PLACE_MEDIA[city] || {
+          place: `${city} Landmark`,
+          image: "",
+        };
+        const hero = document.getElementById("hero-place-photo");
+        const thumb = document.getElementById("city-place-thumb");
+        const name = document.getElementById("city-place-name");
+        hero.style.backgroundImage = media.image
+          ? `url('${media.image}')`
+          : "none";
+        thumb.style.backgroundImage = media.image
+          ? `url('${media.image}')`
+          : "none";
+        name.textContent = media.place;
+      }
+      function updateAreaVibe() {
+        const areaSel = document.getElementById("area-sel");
+        const txt = areaSel.options[areaSel.selectedIndex]?.text || "";
+        const out = document.getElementById("area-vibe");
+        const t = txt.toLowerCase();
+        let icons = "🏙️";
+        if (t.includes("beach") || t.includes("marina") || t.includes("juhu"))
+          icons = "🌊";
+        else if (
+          t.includes("market") ||
+          t.includes("nagar") ||
+          t.includes("road")
+        )
+          icons = "🛍️";
+        else if (
+          t.includes("tech") ||
+          t.includes("city") ||
+          t.includes("electronic")
+        )
+          icons = "💻";
+        else if (
+          t.includes("fort") ||
+          t.includes("old") ||
+          t.includes("masjid")
+        )
+          icons = "🏛️";
+        out.textContent = icons;
+      }
+      function onAreaChange() {
+        refreshCart();
+        updateAreaVibe();
+      }
+
+      // ── Map ──
+      function drawBase() {
+        mapInst.eachLayer((l) => {
+          if (!(l instanceof L.TileLayer)) mapInst.removeLayer(l);
+        });
+        routeLyr = [];
+        const bounds = [];
+        mapData.edges.forEach((e) => {
+          const f = mapData.nodes.find((n) => n.id === e.from),
+            t = mapData.nodes.find((n) => n.id === e.to);
+          if (!f || !t) return;
+          L.polyline(
+            [
+              [f.lat, f.lng],
+              [t.lat, t.lng],
+            ],
+            { color: "#cbd5e1", weight: 3, opacity: 0.8, dashArray: "7 5" },
+          )
+            .addTo(mapInst)
+            .bindTooltip(`${e.weight} km`, { sticky: true });
+          bounds.push([f.lat, f.lng], [t.lat, t.lng]);
+        });
+        mapData.nodes.forEach((n) => {
+          const cfg = {
+            restaurant: { bg: "#ff5200", ico: "🏪", sz: 40 },
+            customer: { bg: "#3b82f6", ico: "🏠", sz: 34 },
+            junction: { bg: "#64748b", ico: "", sz: 16 },
+          }[n.type] || { bg: "#888", ico: "", sz: 16 };
+          L.marker([n.lat, n.lng], {
+            icon: L.divIcon({
+              html: `<div style="background:${cfg.bg};width:${cfg.sz}px;height:${cfg.sz}px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;font-size:${cfg.sz * 0.45}px;
+        border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);color:#fff;">${cfg.ico || "●"}</div>`,
+              iconSize: [cfg.sz, cfg.sz],
+              iconAnchor: [cfg.sz / 2, cfg.sz / 2],
+              className: "",
+            }),
+          })
+            .addTo(mapInst)
+            .bindPopup(`<b>${n.name}</b><br><small>${n.type}</small>`);
+          bounds.push([n.lat, n.lng]);
+        });
+        if (bounds.length) mapInst.fitBounds(bounds, { padding: [30, 30] });
+      }
+
+      function drawRoute(coords, currentIndex = 0) {
+        routeLyr.forEach((l) => mapInst.removeLayer(l));
+        routeLyr = [];
+        const lls = coords.map((c) => [c.lat, c.lng]);
+        routeLyr.push(
+          L.polyline(lls, {
+            color: "#ff5200",
+            weight: 14,
+            opacity: 0.12,
+          }).addTo(mapInst),
+        );
+        routeLyr.push(
+          L.polyline(lls, {
+            color: "#ff5200",
+            weight: 6,
+            opacity: 0.95,
+            lineCap: "round",
+            lineJoin: "round",
+          }).addTo(mapInst),
+        );
+        routeLyr.push(
+          L.polyline(lls, {
+            color: "#fff",
+            weight: 2,
+            opacity: 0.65,
+            dashArray: "12 14",
+            lineCap: "round",
+          }).addTo(mapInst),
+        );
+        const done = lls.slice(0, Math.min(currentIndex + 1, lls.length));
+        if (done.length >= 2) {
+          routeLyr.push(
+            L.polyline(done, {
+              color: "#22c55e",
+              weight: 7,
+              opacity: 0.9,
+              lineCap: "round",
+              lineJoin: "round",
+            }).addTo(mapInst),
+          );
+        }
+        coords.forEach((c, i) => {
+          const isS = i === 0,
+            isE = i === coords.length - 1;
+          const isCurrent =
+            i === Math.max(0, Math.min(currentIndex, coords.length - 1));
+          const bg = isCurrent
+            ? "#2563eb"
+            : isS
+              ? "#16a34a"
+              : isE
+                ? "#dc2626"
+                : "#ff5200";
+          const lbl = isCurrent ? "🛵" : isS ? "▶" : isE ? "🏠" : String(i);
+          routeLyr.push(
+            L.marker([c.lat, c.lng], {
+              icon: L.divIcon({
+                html: `<div style="background:${bg};color:#fff;font-size:13px;font-weight:800;width:34px;height:34px;
+        border-radius:50%;display:flex;align-items:center;justify-content:center;
+        border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.3);">${lbl}</div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                className: "",
+              }),
+              zIndexOffset: 1000,
+            })
+              .addTo(mapInst)
+              .bindPopup(`<b>${c.name}</b>`),
+          );
+        });
+        mapInst.fitBounds(L.polyline(lls).getBounds(), { padding: [50, 50] });
+      }
+
+      // ── Restaurants ──
+      function renderRests() {
+        const q = document.getElementById("srch").value.toLowerCase();
+        const grid = document.getElementById("rest-grid");
+        grid.innerHTML = "";
+        const rests = cityInfo.restaurants.filter((r) => {
+          const okf =
+            filter === "all" ||
+            r.cuisine.includes(filter) ||
+            (filter === "Biryani" && r.has_biryani);
+          const oks =
+            !q ||
+            r.name.toLowerCase().includes(q) ||
+            r.cuisine.toLowerCase().includes(q) ||
+            r.area.toLowerCase().includes(q);
+          return okf && oks;
+        });
+        if (!rests.length) {
+          grid.innerHTML =
+            '<p style="color:var(--mt);padding:10px;">No restaurants found.</p>';
+          return;
+        }
+        rests.forEach((r) => {
+          const d = document.createElement("div");
+          d.className = "rest-card";
+          d.innerHTML = `
+      <div class="rc-banner" style="background:${grad(r.id)};">
+        <span style="font-size:50px;">${r.emoji}</span>
+        <div class="star">⭐ ${r.rating}</div>
+        <div class="discount-tag">${disc(r.id)}</div>
+      </div>
+      <div class="rc-body">
+        <h4>${r.name}</h4>
+        <div class="rc-cuisine">${r.cuisine}</div>
+        <div class="rc-meta">
+          <span>🕐 ${r.delivery_time} min</span>
+          <span>₹${r.min_order} min</span>
+        </div>
+        <div class="rc-area">📍 ${r.area}</div>
+      </div>`;
+          d.onclick = () => openMenu(r);
+          grid.appendChild(d);
+        });
+      }
+
+      // ── Menu panel ──
+      async function openMenu(rest) {
+        const data = await fetch(`/api/menu/${CITY}/${rest.id}`).then((r) =>
+          r.json(),
+        );
+        document.getElementById("pnl-menu-title").textContent = data.name;
+        const groups = groupMenuItems(data.menu);
+        let html = `<div class="menu-meta"><h4>${data.name}</h4><p>📍 ${data.area} · ${data.cuisine}</p></div>`;
+        html += `<div class="menu-layout">
+    <div class="menu-sections">
+      <h5>Sections</h5>
+      ${groups.map((g) => `<button class="menu-sec-link" onclick="scrollToMenuSection('${g.id}')">${g.label}</button>`).join("")}
+    </div>
+    <div class="menu-groups">`;
+        groups.forEach((g) => {
+          html += `<div class="menu-group" id="${g.id}">
+      <h5>${g.label}</h5>`;
+          g.items.forEach((item) => {
+            const q = cart[item.id]?.qty || 0;
+            html += menuRow(item, q, rest.id, rest.name, rest.emoji);
+          });
+          html += `</div>`;
+        });
+        html += `</div></div>`;
+        document.getElementById("pnl-menu-body").innerHTML = html;
+        openPanel("pnl-menu");
+      }
+
+      function groupMenuItems(menu) {
+        const order = [
+          "tiffins",
+          "chapati-roti",
+          "veg",
+          "non-veg",
+          "rice-biryani",
+          "beverages",
+          "desserts",
+          "others",
+        ];
+        const labels = {
+          tiffins: "Tiffins",
+          "chapati-roti": "Chapati / Roti",
+          veg: "Veg",
+          "non-veg": "Non-Veg",
+          "rice-biryani": "Rice / Biryani",
+          beverages: "Beverages",
+          desserts: "Desserts",
+          others: "Others",
+        };
+        const grouped = {};
+        menu.forEach((item) => {
+          const key = detectSection(item);
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(item);
+        });
+        return order
+          .filter((k) => grouped[k]?.length)
+          .map((k) => ({
+            id: `sec-${k}`,
+            key: k,
+            label: labels[k],
+            items: grouped[k],
+          }));
+      }
+
+      function detectSection(item) {
+        const txt = `${item.name} ${item.desc}`.toLowerCase();
+        const has = (arr) => arr.some((w) => txt.includes(w));
+        if (
+          has([
+            "idli",
+            "dosa",
+            "vada",
+            "upma",
+            "pongal",
+            "uthappam",
+            "poori",
+            "puri",
+            "appam",
+            "tiffin",
+          ])
+        )
+          return "tiffins";
+        if (
+          has([
+            "chapati",
+            "roti",
+            "naan",
+            "kulcha",
+            "paratha",
+            "roomali",
+            "phulka",
+          ])
+        )
+          return "chapati-roti";
+        if (
+          has([
+            "juice",
+            "soda",
+            "coffee",
+            "tea",
+            "lassi",
+            "shake",
+            "cooler",
+            "buttermilk",
+            "drink",
+            "chai",
+          ])
+        )
+          return "beverages";
+        if (
+          has([
+            "dessert",
+            "jamun",
+            "custard",
+            "payasam",
+            "tiramisu",
+            "halwa",
+            "phirni",
+            "firni",
+            "kulfi",
+            "falooda",
+            "kheer",
+            "sweet",
+            "ice cream",
+            "modak",
+            "meetha",
+            "rasgulla",
+            "rosogolla",
+          ])
+        )
+          return "desserts";
+        if (has(["biryani", "pulao", "rice"])) return "rice-biryani";
+        if (
+          has([
+            "chicken",
+            "mutton",
+            "fish",
+            "prawn",
+            "crab",
+            "kebab",
+            "nihari",
+            "lamb",
+            "meat",
+            "egg",
+          ])
+        )
+          return "non-veg";
+        if (
+          has([
+            "paneer",
+            "veg",
+            "vegetable",
+            "dal",
+            "chole",
+            "aloo",
+            "sambar",
+            "rasam",
+          ])
+        )
+          return "veg";
+        return "others";
+      }
+
+      function scrollToMenuSection(id) {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function menuRow(item, q, rid, rname, remoji) {
+        const ctrl =
+          q > 0
+            ? `<div class="qty">
+        <button onclick="cq('${item.id}',-1,'${rid}','${esc(rname)}','${remoji}',${item.price},'${esc(item.name)}','${item.emoji}')">−</button>
+        <span>${q}</span>
+        <button onclick="cq('${item.id}',1,'${rid}','${esc(rname)}','${remoji}',${item.price},'${esc(item.name)}','${item.emoji}')">+</button>
+      </div>`
+            : `<button class="add-btn" onclick="cq('${item.id}',1,'${rid}','${esc(rname)}','${remoji}',${item.price},'${esc(item.name)}','${item.emoji}')">ADD</button>`;
+        return `<div class="menu-row" id="mr-${item.id}">
+    <div class="moji">${item.emoji}</div>
+    <div class="mdet"><h4>${item.name}</h4><p>${item.desc}</p></div>
+    <div class="mprice">₹${item.price}</div>${ctrl}</div>`;
+      }
+      function esc(s) {
+        return s.replace(/'/g, "\\'");
+      }
+
+      // ── Cart ──
+      function cq(iid, delta, rid, rname, remoji, price, name, emoji) {
+        if (!cart[iid] && delta > 0) {
+          const other = Object.values(cart).find((c) => c.rid !== rid);
+          if (other) {
+            toast("Remove current items to order from a different restaurant");
+            return;
+          }
+        }
+        if (!cart[iid])
+          cart[iid] = { rid, rname, remoji, price, name, emoji, qty: 0 };
+        cart[iid].qty = Math.max(0, cart[iid].qty + delta);
+        if (cart[iid].qty === 0) delete cart[iid];
+        const row = document.getElementById("mr-" + iid);
+        if (row)
+          row.outerHTML = menuRow(
+            { id: iid, name, emoji, price, desc: "" },
+            cart[iid]?.qty || 0,
+            rid,
+            rname,
+            remoji,
+          );
+        if (delta > 0) flyToCart(emoji, iid);
+        refreshCart();
+      }
+
+      function removeItem(iid) {
+        delete cart[iid];
+        refreshCart();
+        toast("Item removed from cart");
+      }
+
+      function refreshCart() {
+        const items = Object.values(cart);
+        const count = items.reduce((s, i) => s + i.qty, 0);
+        const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+        const b = document.getElementById("cart-badge");
+        b.textContent = count;
+        b.classList.toggle("on", count > 0);
+        const body = document.getElementById("pnl-cart-body");
+        if (!items.length) {
+          body.innerHTML =
+            '<div class="empty-state"><div class="e-icon">🛒</div><p>Your cart is empty</p></div>';
+          return;
+        }
+        const areaVal = document.getElementById("area-sel").value;
+        const addressVal =
+          document.getElementById("address-input")?.value.trim() || "";
+        let html = `<div class="cart-rest-tag">🏪 ${items[0].rname}</div>`;
+        items.forEach((i) => {
+          html += `<div class="cart-row">
+      <div class="cart-emoji">${i.emoji}</div>
+      <div class="cart-info">
+        <h4>${i.name}</h4>
+        <div class="cart-qty-ctrl">
+          <button onclick="cqDirect('${escCartKey(i)}',- 1)">−</button>
+          <span>${i.qty}</span>
+          <button onclick="cqDirect('${escCartKey(i)}',1)">+</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div class="cart-price">₹${i.price * i.qty}</div>
+        <button class="cart-remove" onclick="removeItem('${escCartKey(i)}')" title="Remove item">🗑️</button>
+      </div>
+    </div>`;
+        });
+        const total = sub + 45;
+        html += `<div class="cart-summary">
+    <div class="sum-row"><span>Subtotal</span><span>₹${sub}</span></div>
+    <div class="sum-row"><span>Delivery fee</span><span>₹40</span></div>
+    <div class="sum-row"><span>Platform fee</span><span>₹5</span></div>
+    <div class="sum-row total-row"><span>Total</span><span>₹${total}</span></div>
+  </div>
+  <button class="proceed-btn" ${!(areaVal && addressVal) ? "disabled" : ""} onclick="goPayment()">
+    ${areaVal && addressVal ? "💳 Proceed to Payment" : "⚠️ Select area and enter delivery address"}
+  </button>
+  ${
+    !(areaVal && addressVal)
+      ? '<p style="font-size:12px;color:var(--or);text-align:center;margin-top:8px;">' +
+        (!areaVal
+          ? "Select your delivery area above the restaurant list."
+          : "") +
+        (!areaVal && !addressVal ? " " : "") +
+        (!addressVal ? "Enter your full delivery address to continue." : "") +
+        "</p>"
+      : ""
+  }`;
+        body.innerHTML = html;
+      }
+
+      // find cart key by item identity
+      function escCartKey(i) {
+        // cart keys are the item ids — find the key whose value matches this item
+        return Object.keys(cart).find((k) => cart[k] === i) || "";
+      }
+      function cqDirect(key, delta) {
+        if (!cart[key]) return;
+        cart[key].qty = Math.max(0, cart[key].qty + delta);
+        if (cart[key].qty === 0) delete cart[key];
+        if (delta > 0) flyToCart(cart[key]?.emoji || "🍽️");
+        refreshCart();
+      }
+
+      function flyToCart(emoji, itemId) {
+        const cartBtn = document.getElementById("tb-cart-btn");
+        if (!cartBtn) return;
+        const target = cartBtn.getBoundingClientRect();
+        const originEl = itemId
+          ? document.getElementById(`mr-${itemId}`)
+          : null;
+        const origin = originEl
+          ? originEl.getBoundingClientRect()
+          : {
+              left: target.left - 140,
+              top: target.top + 100,
+              width: 40,
+              height: 40,
+            };
+        const el = document.createElement("div");
+        el.textContent = emoji || "🍽️";
+        el.style.position = "fixed";
+        el.style.left = origin.left + origin.width / 2 + "px";
+        el.style.top = origin.top + origin.height / 2 + "px";
+        el.style.fontSize = "24px";
+        el.style.zIndex = "9999";
+        el.style.pointerEvents = "none";
+        document.body.appendChild(el);
+        const dx =
+          target.left + target.width / 2 - (origin.left + origin.width / 2);
+        const dy =
+          target.top + target.height / 2 - (origin.top + origin.height / 2);
+        el.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(.8)", opacity: 1 },
+            {
+              transform: `translate(${dx * 0.5 - 50}px,${dy * 0.5 - 80}px) scale(1.2)`,
+              opacity: 0.95,
+              offset: 0.5,
+            },
+            {
+              transform: `translate(${dx - 50}px,${dy - 50}px) scale(.35)`,
+              opacity: 0.15,
+            },
+          ],
+          { duration: 650, easing: "cubic-bezier(.2,.9,.2,1)" },
+        );
+        setTimeout(() => el.remove(), 700);
+      }
+
+      // ── Payment redirect ──
+      function goPayment() {
+        const areaVal = document.getElementById("area-sel").value;
+        const deliveryAddress = document
+          .getElementById("address-input")
+          ?.value.trim();
+        if (!areaVal) {
+          toast("Select your delivery area first");
+          return;
+        }
+        if (!deliveryAddress) {
+          toast("Enter your delivery address");
+          return;
+        }
+        const items = Object.values(cart);
+        if (!items.length) {
+          toast("Cart is empty");
+          return;
+        }
+        const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+        const total = sub + 45;
+        // store pending order in sessionStorage for payment page
+        const areaName =
+          document.getElementById("area-sel").options[
+            document.getElementById("area-sel").selectedIndex
+          ].text;
+        const pending = {
+          city: CITY,
+          restaurant_id: items[0].rid,
+          customer_node: parseInt(areaVal),
+          items: items.map((i) => ({
+            name: i.name,
+            qty: i.qty,
+            price: i.price,
+            emoji: i.emoji,
+          })),
+          total,
+          restaurant_name: items[0].rname,
+          restaurant_area:
+            cityInfo.restaurants.find((r) => r.id === items[0].rid)?.area || "",
+          restaurant_emoji: items[0].remoji,
+          delivery_area: areaName,
+          delivery_address: deliveryAddress,
+        };
+        sessionStorage.setItem("qb_pending", JSON.stringify(pending));
+        window.location.href = "/payment";
+      }
+
+      // ── Orders ──
+      async function loadOrders() {
+        const orders = await fetch("/api/myorders").then((r) => r.json());
+        document.getElementById("prof-orders").textContent =
+          orders.length + " orders";
+        const body = document.getElementById("pnl-orders-body");
+        if (!orders.length) {
+          body.innerHTML =
+            '<div class="empty-state"><div class="e-icon">📋</div><p>No orders yet</p></div>';
+          return;
+        }
+        const enc = (o) => encodeURIComponent(JSON.stringify(o));
+        body.innerHTML = orders
+          .map(
+            (o) => `
+    <div class="order-card">
+      <div class="oc-top"><span class="oc-id">${o.order_id}</span><span class="oc-status">${o.status}</span></div>
+      <div class="oc-rest">${o.restaurant}</div>
+      <div class="oc-meta">📍 ${o.delivery_area} · ${o.delivery_address || "Address not set"}</div>
+      <div class="oc-meta">🛵 ${o.agent} · 💳 ${o.payment_method || "—"}</div>
+      <div class="oc-items">Ordered Items</div>
+      <div class="oc-item-list">
+        ${o.items
+          .map(
+            (i, idx) => `<div class="oc-item-line">
+          <div class="oc-item-left">
+            <span>${i.emoji || ""} ${i.name} ×${i.qty}</span>
+            ${
+              String(o.status).startsWith("Delivered") ||
+              String(o.status).startsWith("Cancelled")
+                ? ""
+                : `<button class="item-cancel-btn" onclick="cancelOrderItem('${o.order_id}',${idx})">Cancel Item</button>`
+            }
+          </div>
+          <span>₹${i.price * i.qty}</span>
+        </div>`,
+          )
+          .join("")}
+      </div>
+      <div class="oc-foot">
+        <span class="oc-total">₹${o.total}</span>
+        <div class="order-actions">
+          <button class="route-btn" onclick="viewRoute('${enc(o)}')">🗺️ View Route</button>
+          ${
+            String(o.status).startsWith("Delivered") ||
+            String(o.status).startsWith("Cancelled")
+              ? ""
+              : `<button class="cancel-btn" onclick="cancelOrder('${o.order_id}')">Cancel</button>`
+          }
+        </div>
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      function viewRoute(payload) {
+        const ord =
+          typeof payload === "string"
+            ? JSON.parse(decodeURIComponent(payload))
+            : payload;
+        closeAll();
+        drawRoute(ord.route_coords, ord.current_stop_index || 0);
+        showRouteCard(ord);
+        startRouteTracking(ord.order_id);
+        document
+          .getElementById("the-map")
+          .scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      async function cancelOrder(orderId) {
+        const ok = confirm(`Cancel order ${orderId}?`);
+        if (!ok) return;
+        const d = await fetch("/api/cancelorder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: orderId }),
+        }).then((r) => r.json());
+        if (!d.ok) {
+          toast(d.msg || "Unable to cancel order");
+          return;
+        }
+        toast(`Order ${orderId} cancelled`);
+        await loadOrders();
+        if (activeRouteOrderId === orderId) {
+          if (activeRoutePoll) {
+            clearInterval(activeRoutePoll);
+            activeRoutePoll = null;
+          }
+          activeRouteOrderId = null;
+          drawRoute(d.order.route_coords, d.order.current_stop_index || 0);
+          showRouteCard(d.order);
+        }
+      }
+
+      async function cancelOrderItem(orderId, itemIndex) {
+        const ok = confirm(`Cancel this item from order ${orderId}?`);
+        if (!ok) return;
+        const d = await fetch("/api/cancelorderitem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: orderId, item_index: itemIndex }),
+        }).then((r) => r.json());
+        if (!d.ok) {
+          toast(d.msg || "Unable to cancel item");
+          return;
+        }
+        toast("Item cancelled from order");
+        await loadOrders();
+        if (activeRouteOrderId === orderId) {
+          if (String(d.order.status).startsWith("Cancelled")) {
+            if (activeRoutePoll) {
+              clearInterval(activeRoutePoll);
+              activeRoutePoll = null;
+            }
+            activeRouteOrderId = null;
+          }
+          drawRoute(d.order.route_coords, d.order.current_stop_index || 0);
+          showRouteCard(d.order);
+        }
+      }
+
+      // show route result after returning from payment (check sessionStorage flag)
+      window.addEventListener("DOMContentLoaded", () => {
+        const justOrdered = sessionStorage.getItem("qb_ordered");
+        if (justOrdered) {
+          const ord = JSON.parse(justOrdered);
+          sessionStorage.removeItem("qb_ordered");
+          setTimeout(() => {
+            drawRoute(ord.route_coords, ord.current_stop_index || 0);
+            showRouteCard(ord);
+            startRouteTracking(ord.order_id);
+            playOrderCompleteBurst();
+            document
+              .getElementById("the-map")
+              .scrollIntoView({ behavior: "smooth", block: "center" });
+            toast(
+              `✅ Order ${ord.order_id} placed! ${ord.distance_km} km route found`,
+            );
+          }, 600);
+        }
+      });
+
+      function playOrderCompleteBurst() {
+        const fx = document.getElementById("fx-layer");
+        if (!fx) return;
+        const icons = ["🎉", "✨", "🍔", "🛵", "⭐", "🎊"];
+        for (let i = 0; i < 18; i++) {
+          const s = document.createElement("span");
+          s.className = "fx-burst";
+          s.textContent = icons[i % icons.length];
+          s.style.setProperty(
+            "--x",
+            `${Math.floor(Math.random() * 520) - 260}px`,
+          );
+          s.style.setProperty(
+            "--y",
+            `${Math.floor(Math.random() * 80) - 40}px`,
+          );
+          s.style.animationDelay = `${(i * 0.02).toFixed(2)}s`;
+          fx.appendChild(s);
+          setTimeout(() => s.remove(), 980);
+        }
+      }
+
+      function showRouteCard(ord) {
+        const rc = document.getElementById("route-result");
+        const stops = ord.route_coords;
+        const currentIdx = Math.max(
+          0,
+          Math.min(ord.current_stop_index || 0, stops.length - 1),
+        );
+        let stopsHTML = "";
+        stops.forEach((s, i) => {
+          const isLast = i === stops.length - 1;
+          const isCur = i === currentIdx;
+          stopsHTML += `<div class="rs-row ${isCur ? "on" : ""}"><div class="rs-dot" style="background:${isCur ? "#38bdf8" : i === 0 ? "#4ade80" : isLast ? "#fbbf24" : "#fff"}"></div><span>${isCur ? "🛵 NOW — " : i === 0 ? "🏪 START — " : isLast ? "🏠 END — " : "◉ "}${s.name}</span></div>`;
+          if (!isLast) stopsHTML += `<div class="rs-line"></div>`;
+        });
+        const itemsHTML = (ord.items || [])
+          .map(
+            (i) =>
+              `<p>${i.emoji || ""} ${i.name} ×${i.qty} <b>₹${i.price * i.qty}</b></p>`,
+          )
+          .join("");
+        rc.innerHTML = `
+    <div class="rr-grid">
+      <div class="rr-block"><div class="lbl">Shortest Distance</div><div class="val">${ord.distance_km} km</div><div class="sub">via ${stops.length - 2} junction(s)</div></div>
+      <div class="rr-block"><div class="lbl">ETA</div><div class="val">${ord.eta_mins} min</div><div class="sub">${ord.status}</div></div>
+      <div class="rr-block"><div class="lbl">Agent</div><div class="val" style="font-size:15px;">${ord.agent}</div><div class="sub">Order ${ord.order_id}</div></div>
+    </div>
+    <div class="route-stops">${stopsHTML}</div>
+    <div class="route-items"><h4>🧾 Ordered Items</h4>${itemsHTML}</div>`;
+        rc.classList.add("on");
+      }
+
+      function startRouteTracking(orderId) {
+        if (activeRouteOrderId === orderId && activeRoutePoll) return;
+        if (activeRoutePoll) {
+          clearInterval(activeRoutePoll);
+        }
+        activeRouteOrderId = orderId;
+        activeRoutePoll = setInterval(async () => {
+          const orders = await fetch("/api/myorders")
+            .then((r) => r.json())
+            .catch(() => []);
+          const ord = orders.find((o) => o.order_id === activeRouteOrderId);
+          if (!ord) {
+            clearInterval(activeRoutePoll);
+            activeRoutePoll = null;
+            activeRouteOrderId = null;
+            return;
+          }
+          drawRoute(ord.route_coords, ord.current_stop_index || 0);
+          showRouteCard(ord);
+          if (
+            String(ord.status).startsWith("Delivered") ||
+            String(ord.status).startsWith("Cancelled")
+          ) {
+            clearInterval(activeRoutePoll);
+            activeRoutePoll = null;
+            activeRouteOrderId = null;
+            toast(`Order ${ord.order_id}: ${ord.status}`);
+          }
+        }, 20000);
+      }
+
+      // ── Filter / Search ──
+      function setFilter(el, f) {
+        filter = f;
+        document
+          .querySelectorAll(".chip")
+          .forEach((c) => c.classList.remove("on"));
+        el.classList.add("on");
+        renderRests();
+      }
+      function doSearch() {
+        if (cityInfo) renderRests();
+      }
+
+      // ── City change ──
+      function changeCity() {
+        cart = {};
+        refreshCart();
+        document.getElementById("route-result").classList.remove("on");
+        if (activeRoutePoll) {
+          clearInterval(activeRoutePoll);
+          activeRoutePoll = null;
+        }
+        activeRouteOrderId = null;
+        loadCity(document.getElementById("city-sel").value);
+      }
+
+      // ── Panel helpers ──
+      function openPanel(id) {
+        if (id === "pnl-orders") loadOrders();
+        document.getElementById("overlay").classList.add("on");
+        document.getElementById(id).classList.add("on");
+      }
+      function closeAll() {
+        document.getElementById("overlay").classList.remove("on");
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("on"));
+      }
+
+      // ── Loader / Toast ──
+      function showLoader(msg) {
+        document.getElementById("loader-msg").textContent = msg || "Loading…";
+        document.getElementById("loader").classList.add("on");
+      }
+      function hideLoader() {
+        document.getElementById("loader").classList.remove("on");
+      }
+      let _tt;
+      function toast(msg) {
+        const e = document.getElementById("toast");
+        e.textContent = msg;
+        e.classList.add("on");
+        clearTimeout(_tt);
+        _tt = setTimeout(() => e.classList.remove("on"), 3500);
+      }
+
+      // ── Click animation for interactive elements ──
+      function pulseTap(el, ev) {
+        if (!el) return;
+        el.classList.add("tap-pop");
+        setTimeout(() => el.classList.remove("tap-pop"), 220);
+        el.classList.add("ripple-host");
+        const rect = el.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        const size = Math.max(rect.width, rect.height) * 1.6;
+        const x = ev ? ev.clientX - rect.left : rect.width / 2;
+        const y = ev ? ev.clientY - rect.top : rect.height / 2;
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        el.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 560);
+        if (el.animate) {
+          el.animate(
+            [
+              {
+                transform: "scale(1) translateY(0px)",
+                filter: "brightness(1)",
+              },
+              {
+                transform: "scale(0.9) translateY(1px)",
+                filter: "brightness(1.1)",
+              },
+              {
+                transform: "scale(1.05) translateY(-1px)",
+                filter: "brightness(1.04)",
+              },
+              {
+                transform: "scale(1) translateY(0px)",
+                filter: "brightness(1)",
+              },
+            ],
+            { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
+        }
+      }
+      document.addEventListener("click", (ev) => {
+        const clickable = ev.target.closest(
+          ".tb-btn,.chip,.rest-card,.menu-sec-link,.add-btn,.qty button,.route-btn,.cancel-btn,.item-cancel-btn,.proceed-btn,.x-btn,.cart-remove",
+        );
+        if (clickable) pulseTap(clickable, ev);
+      });
+    </script>
+  </body>
+</html>

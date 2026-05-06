@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuickBite — {{ 'Login' if page=='login' else 'Register' }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;min-height:100vh;display:flex;background:#fff;}
+
+.left{
+  width:46%;background:linear-gradient(150deg,#ff5200 0%,#ff7c32 55%,#ffaa00 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 50px;position:relative;overflow:hidden;
+}
+.left::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 20% 80%,rgba(255,255,255,.08) 0%,transparent 50%),
+  radial-gradient(circle at 80% 20%,rgba(255,255,255,.06) 0%,transparent 50%);}
+.brand{text-align:center;z-index:1;position:relative;}
+.brand-icon{font-size:80px;margin-bottom:10px;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.2));}
+.brand-name{font-size:48px;font-weight:900;color:#fff;letter-spacing:-2px;line-height:1;}
+.brand-tag{font-size:15px;color:rgba(255,255,255,.85);margin-top:8px;font-weight:500;}
+.features{margin-top:40px;display:flex;flex-direction:column;gap:14px;width:100%;max-width:320px;}
+.feat{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.15);border-radius:14px;
+  padding:14px 18px;border:1px solid rgba(255,255,255,.2);}
+.feat-icon{font-size:26px;flex-shrink:0;}
+.feat-text h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:1px;}
+.feat-text p{font-size:12px;color:rgba(255,255,255,.8);}
+.food-row{display:flex;gap:10px;margin-top:32px;justify-content:center;}
+.food-ball{width:50px;height:50px;background:rgba(255,255,255,.18);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  border:2px solid rgba(255,255,255,.25);animation:float 3s ease-in-out infinite;}
+.food-ball:nth-child(2){animation-delay:.4s;}.food-ball:nth-child(3){animation-delay:.8s;}
+.food-ball:nth-child(4){animation-delay:1.2s;}.food-ball:nth-child(5){animation-delay:1.6s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+.right{width:54%;display:flex;align-items:center;justify-content:center;padding:60px 70px;background:#fff;}
+.form-wrap{width:100%;max-width:420px;}
+.form-wrap h2{font-size:30px;font-weight:800;color:#1a1a2e;margin-bottom:4px;}
+.form-wrap .sub{font-size:14px;color:#888;margin-bottom:30px;}
+
+.tabs{display:flex;background:#f5f5f5;border-radius:14px;padding:5px;margin-bottom:28px;gap:4px;}
+.tab{flex:1;padding:10px;border:none;background:transparent;cursor:pointer;
+  font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;
+  color:#999;border-radius:10px;transition:all .22s;}
+.tab.on{background:#fff;color:#ff5200;box-shadow:0 2px 10px rgba(0,0,0,.1);}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;font-weight:700;color:#888;
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;}
+/* password wrapper */
+.pw-wrap{position:relative;}
+.pw-wrap input{width:100%;padding:13px 44px 13px 16px;border-radius:12px;
+  border:1.5px solid #e8e8e8;font-size:14px;font-family:'Poppins',sans-serif;
+  outline:none;background:#fafafa;color:#1a1a2e;transition:all .2s;}
+.pw-wrap input:focus{border-color:#ff5200;background:#fff;box-shadow:0 0 0 4px rgba(255,82,0,.08);}
+.pw-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:18px;color:#aaa;padding:4px;
+  transition:color .2s;line-height:1;}
+.pw-eye:hover{color:#ff5200;}
+/* normal input */
+.field input:not(.pw-wrap input){
+  width:100%;padding:13px 16px;border-radius:12px;
+  border:1.5px solid #e8e8e8;font-size:14px;font-family:'Poppins',sans-serif;
+  outline:none;background:#fafafa;color:#1a1a2e;transition:all .2s;}
+.field input:not(.pw-wrap input):focus{border-color:#ff5200;background:#fff;box-shadow:0 0 0 4px rgba(255,82,0,.08);}
+.field input::placeholder{color:#bbb;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.btn-submit{width:100%;padding:14px;margin-top:6px;
+  background:linear-gradient(135deg,#ff5200,#ff7c32);
+  color:#fff;font-size:15px;font-weight:700;border:none;border-radius:12px;cursor:pointer;
+  font-family:'Poppins',sans-serif;box-shadow:0 6px 20px rgba(255,82,0,.35);transition:all .22s;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,82,0,.4);}
+.btn-submit:active{transform:scale(.98);}
+
+.alt-link{text-align:center;margin-top:20px;font-size:13px;color:#888;}
+.alt-link a{color:#ff5200;font-weight:700;cursor:pointer;text-decoration:none;}
+
+.err-box{background:#fff5f5;border:1.5px solid #ffc5c5;color:#c62828;
+  border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;}
+.err-box.show{display:block;}
+
+.divider{display:flex;align-items:center;gap:12px;color:#ccc;font-size:12px;margin:18px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#eee;}
+.socials{display:flex;gap:10px;}
+.s-btn{flex:1;padding:11px;border:1.5px solid #e8e8e8;border-radius:10px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Poppins',sans-serif;background:#fff;color:#555;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;}
+.s-btn:hover{border-color:#ff5200;color:#ff5200;}
+
+/* strength meter */
+.pw-strength{height:4px;border-radius:4px;margin-top:6px;background:#eee;overflow:hidden;}
+.pw-strength-bar{height:100%;border-radius:4px;width:0;transition:all .3s;}
+.pw-hint{font-size:11px;margin-top:3px;font-weight:500;}
+.launch-overlay{
+  position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at center,#ff8a3d 0%,#ff5200 40%,#140f1d 100%);
+  overflow:hidden;
+}
+.launch-overlay.on{display:flex;}
+.launch-stars{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.25;animation:starsMove 1.6s linear infinite;
+}
+@keyframes starsMove{from{transform:translateY(0);}to{transform:translateY(22px);}}
+.launch-rocket{
+  font-size:72px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.3));
+  animation:rocketFly .95s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes rocketFly{
+  0%{transform:translateY(120px) scale(.7) rotate(-15deg);opacity:0;}
+  20%{opacity:1;}
+  60%{transform:translateY(-10px) scale(1.05) rotate(6deg);}
+  100%{transform:translateY(-320px) scale(1.15) rotate(10deg);opacity:0;}
+}
+.launch-text{position:absolute;bottom:18%;font-size:18px;font-weight:800;color:#fff;letter-spacing:.4px;}
+
+@media(max-width:800px){.left{display:none;}.right{width:100%;padding:40px 24px;}}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="brand">
+    <span class="brand-icon">🍔</span>
+    <div class="brand-name">QuickBite</div>
+    <div class="brand-tag">India's Smartest Food Delivery</div>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">⚡</div>
+        <div class="feat-text"><h4>Dijkstra's Algorithm</h4><p>Shortest route found in real-time</p></div></div>
+      <div class="feat"><div class="feat-icon">🗺️</div>
+        <div class="feat-text"><h4>Live Map Tracking</h4><p>Watch your order move on the map</p></div></div>
+      <div class="feat"><div class="feat-icon">🏙️</div>
+        <div class="feat-text"><h4>Cities</h4><p>Chennai · Bengaluru · Mumbai · Delhi · etc..</p></div></div>
+    </div>
+    <div class="food-row">
+      <div class="food-ball">🍛</div><div class="food-ball">🍕</div>
+      <div class="food-ball">🍔</div><div class="food-ball">🦞</div><div class="food-ball">🍜</div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="form-wrap">
+    <div class="tabs">
+      <button class="tab {% if page=='login' %}on{% endif %}" id="tab-login" onclick="showTab('login')">Login</button>
+      <button class="tab {% if page=='register' %}on{% endif %}" id="tab-reg" onclick="showTab('register')">Register</button>
+    </div>
+    <div id="err-box" class="err-box"></div>
+
+    <!-- LOGIN -->
+    <div id="f-login" {% if page=='register' %}style="display:none"{% endif %}>
+      <h2>Welcome back 👋</h2>
+      <p class="sub">Sign in to order from great restaurants</p>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="l-email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="l-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"/>
+          <button class="pw-eye" type="button" onclick="togglePw('l-pass',this)" title="Show/hide password">👁️</button>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="doLogin()">Login to QuickBite 🚀</button>
+      <div class="alt-link">Don't have an account? <a onclick="showTab('register')">Register now</a></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="f-reg" {% if page=='login' %}style="display:none"{% endif %}>
+      <h2>Join QuickBite 🎉</h2>
+      <p class="sub">Create your account in 30 seconds</p>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="r-name" placeholder="Your full name"/>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="r-email" placeholder="you@example.com"/>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" id="r-phone" placeholder="+91 98765 43210"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Password <span style="font-weight:400;text-transform:none;">(min 6 chars)</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="r-pass" placeholder="Choose a strong password"
+                 oninput="checkStrength(this.value)" onkeydown="if(event.key==='Enter')doRegister()"/>
+          <button class="pw-eye" type="button" onclick="togglePw('r-pass',this)" title="Show/hide password">👁️</button>
+        </div>
+        <div class="pw-strength"><div class="pw-strength-bar" id="str-bar"></div></div>
+        <div class="pw-hint" id="str-hint" style="color:#aaa;">Enter a password</div>
+      </div>
+      <button class="btn-submit" onclick="doRegister()">Create Account ✨</button>
+      <div class="alt-link">Already have an account? <a onclick="showTab('login')">Login</a></div>
+    </div>
+
+    <div class="divider">or sign in with</div>
+    <div class="socials">
+      <button class="s-btn">🔵 Google</button>
+      <button class="s-btn">📘 Facebook</button>
+    </div>
+  </div>
+</div>
+
+<div class="launch-overlay" id="launch-overlay">
+  <div class="launch-stars"></div>
+  <div class="launch-rocket">🚀</div>
+  <div class="launch-text">Launching QuickBite...</div>
+</div>
+
+<script>
+/* ── Tab switch ── */
+function showTab(t){
+  document.getElementById('f-login').style.display = t==='login'?'block':'none';
+  document.getElementById('f-reg').style.display   = t==='register'?'block':'none';
+  document.getElementById('tab-login').className = 'tab'+(t==='login'?' on':'');
+  document.getElementById('tab-reg').className   = 'tab'+(t==='register'?' on':'');
+  hideErr();
+}
+
+/* ── Show / hide password ── */
+function togglePw(inputId, btn){
+  const inp = document.getElementById(inputId);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁️';
+  btn.title = show ? 'Hide password' : 'Show password';
+}
+
+/* ── Password strength ── */
+function checkStrength(pw){
+  const bar  = document.getElementById('str-bar');
+  const hint = document.getElementById('str-hint');
+  let score  = 0;
+  if(pw.length >= 6)  score++;
+  if(pw.length >= 10) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {pct:0,  color:'#eee',   text:'Enter a password',  clr:'#aaa'},
+    {pct:20, color:'#ef4444',text:'Very weak',          clr:'#ef4444'},
+    {pct:40, color:'#f97316',text:'Weak',               clr:'#f97316'},
+    {pct:60, color:'#eab308',text:'Fair',               clr:'#eab308'},
+    {pct:80, color:'#22c55e',text:'Strong',             clr:'#22c55e'},
+    {pct:100,color:'#16a34a',text:'Very strong ✓',      clr:'#16a34a'},
+  ];
+  const lvl = levels[Math.min(score, 5)];
+  bar.style.width  = lvl.pct + '%';
+  bar.style.background = lvl.color;
+  hint.textContent = lvl.text;
+  hint.style.color = lvl.clr;
+}
+
+/* ── Error helpers ── */
+function showErr(msg){ const b=document.getElementById('err-box'); b.textContent='⚠️  '+msg; b.classList.add('show'); }
+function hideErr(){ document.getElementById('err-box').classList.remove('show'); }
+
+async function post(url,body){
+  const r = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.json();
+}
+
+async function doLogin(){
+  hideErr();
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if(!email||!pass){showErr('Please fill in all fields');return;}
+  const d = await post('/login',{email,password:pass});
+  if(d.ok) playLaunchAndRedirect('/home');
+  else showErr(d.msg);
+}
+
+async function doRegister(){
+  hideErr();
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  const pass  = document.getElementById('r-pass').value;
+  if(!name||!email||!phone||!pass){showErr('Please fill in all fields');return;}
+  const d = await post('/register',{name,email,phone,password:pass});
+  if(d.ok) playLaunchAndRedirect('/home');
+  else showErr(d.msg);
+}
+
+function playLaunchAndRedirect(target){
+  const ov=document.getElementById('launch-overlay');
+  ov.classList.add('on');
+  setTimeout(()=>{window.location.href=target;},980);
+}
+</script>
+</body>
+</html>

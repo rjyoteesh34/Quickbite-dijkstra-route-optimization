@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>QuickBite — Payment</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --or: #ff5200;
+        --or2: #ff7c32;
+        --or-bg: #fff5f0;
+        --dk: #1a1a2e;
+        --gray: #f6f6f6;
+        --bd: #e8e8e8;
+        --wh: #fff;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        background: var(--gray);
+        color: var(--dk);
+        min-height: 100vh;
+      }
+
+      /* topbar */
+      .topbar {
+        background: var(--wh);
+        border-bottom: 1px solid var(--bd);
+        height: 60px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--or);
+        text-decoration: none;
+      }
+      .logo span {
+        color: var(--dk);
+      }
+      .back-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--bd);
+        background: var(--wh);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: var(--dk);
+        text-decoration: none;
+      }
+      .back-btn:hover {
+        border-color: var(--or);
+        color: var(--or);
+      }
+
+      /* page layout */
+      .page {
+        max-width: 980px;
+        margin: 28px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 24px;
+      }
+
+      /* card shell */
+      .card {
+        background: var(--wh);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1.5px solid var(--bd);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      /* section labels */
+      .sec-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sec-num {
+        width: 26px;
+        height: 26px;
+        background: var(--or);
+        color: #fff;
+        border-radius: 50%;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* payment method tabs */
+      .method-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .method-btn {
+        border: 2px solid var(--bd);
+        border-radius: 12px;
+        padding: 14px 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        background: var(--wh);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .method-btn:hover {
+        border-color: var(--or);
+        background: var(--or-bg);
+      }
+      .method-btn.on {
+        border-color: var(--or);
+        background: var(--or-bg);
+      }
+      .method-btn .m-icon {
+        font-size: 28px;
+      }
+      .method-btn .m-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--dk);
+      }
+      .method-btn .m-sub {
+        font-size: 10px;
+        color: #888;
+      }
+
+      /* form fields */
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--bd);
+        font-size: 14px;
+        font-family: "Poppins", sans-serif;
+        outline: none;
+        background: #fafafa;
+        color: var(--dk);
+        transition: border-color 0.2s;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--or);
+        background: var(--wh);
+      }
+      .field input::placeholder {
+        color: #bbb;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      /* card preview */
+      .card-preview {
+        background: linear-gradient(135deg, #1a1a2e, #2d2d5e);
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 20px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+      .card-preview::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 160px;
+        height: 160px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 50%;
+      }
+      .card-preview::after {
+        content: "";
+        position: absolute;
+        bottom: -30px;
+        left: 20px;
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+      }
+      .cp-chip {
+        width: 40px;
+        height: 30px;
+        background: linear-gradient(135deg, #d4a017, #f5c842);
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+      .cp-number {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        margin-bottom: 14px;
+        font-family: monospace;
+      }
+      .cp-row {
+        display: flex;
+        justify-content: space-between;
+      }
+      .cp-label {
+        font-size: 9px;
+        text-transform: uppercase;
+        opacity: 0.6;
+        margin-bottom: 2px;
+      }
+      .cp-value {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .cp-logo {
+        position: absolute;
+        right: 22px;
+        top: 22px;
+        font-size: 28px;
+        opacity: 0.8;
+      }
+
+      /* UPI section */
+      .upi-apps {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .upi-app {
+        border: 2px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s;
+        background: var(--wh);
+      }
+      .upi-app:hover,
+      .upi-app.on {
+        border-color: var(--or);
+        background: var(--or-bg);
+        color: var(--or);
+      }
+      .upi-app .upi-icon {
+        font-size: 22px;
+      }
+
+      /* wallets */
+      .wallet-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .wallet-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 2px solid var(--bd);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: var(--wh);
+      }
+      .wallet-row:hover,
+      .wallet-row.on {
+        border-color: var(--or);
+        background: var(--or-bg);
+      }
+      .wallet-icon {
+        font-size: 28px;
+      }
+      .wallet-info h4 {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .wallet-info p {
+        font-size: 12px;
+        color: var(--mt);
+      }
+      .wallet-bal {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--or);
+      }
+      .radio-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--bd);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .wallet-row.on .radio-dot {
+        border-color: var(--or);
+        background: var(--or);
+      }
+      .wallet-row.on .radio-dot::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: #fff;
+        border-radius: 50%;
+      }
+
+      /* COD */
+      .cod-box {
+        background: linear-gradient(135deg, #fff8e1, #fff3cd);
+        border-radius: 12px;
+        padding: 20px;
+        border: 2px solid #ffe082;
+        text-align: center;
+      }
+      .cod-icon {
+        font-size: 44px;
+        margin-bottom: 10px;
+      }
+      .cod-box h4 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #e65100;
+        margin-bottom: 6px;
+      }
+      .cod-box p {
+        font-size: 13px;
+        color: #795548;
+      }
+
+      /* order summary (right) */
+      .summary-rest {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 14px;
+      }
+      .summary-rest .r-icon {
+        font-size: 30px;
+      }
+      .summary-rest h4 {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .summary-rest p {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .sum-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        padding: 5px 0;
+      }
+      .sum-divider {
+        border: none;
+        border-top: 1px dashed var(--bd);
+        margin: 10px 0;
+      }
+      .sum-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 8px 0 0;
+      }
+
+      .place-btn {
+        width: 100%;
+        padding: 15px;
+        margin-top: 18px;
+        background: linear-gradient(135deg, var(--or), var(--or2));
+        color: #fff;
+        font-size: 16px;
+        font-weight: 800;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        box-shadow: 0 6px 22px rgba(255, 82, 0, 0.35);
+        transition: all 0.22s;
+      }
+      .place-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(255, 82, 0, 0.4);
+      }
+      .place-btn:active {
+        transform: scale(0.98);
+      }
+      .place-btn:disabled {
+        background: #ccc;
+        box-shadow: none;
+        transform: none;
+        cursor: not-allowed;
+      }
+
+      .secure-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 11px;
+        color: #888;
+      }
+
+      /* Success modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-overlay.on {
+        display: flex;
+      }
+      .modal {
+        background: var(--wh);
+        border-radius: 20px;
+        padding: 36px 32px;
+        max-width: 420px;
+        width: 90%;
+        text-align: center;
+        animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .modal .success-icon {
+        font-size: 72px;
+        margin-bottom: 14px;
+      }
+      .modal h2 {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        color: var(--dk);
+      }
+      .modal p {
+        font-size: 14px;
+        color: #888;
+        margin-bottom: 18px;
+      }
+      .order-badge {
+        background: var(--or-bg);
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 18px;
+      }
+      .order-badge .oid {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--or);
+      }
+      .order-badge .ometa {
+        font-size: 12px;
+        color: #888;
+        margin-top: 3px;
+      }
+      .route-info {
+        background: #f0fdf4;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        text-align: left;
+      }
+      .route-info .ri-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #16a34a;
+        margin-bottom: 6px;
+      }
+      .ri-stop {
+        font-size: 12px;
+        color: #555;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 0;
+      }
+      .ri-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #16a34a;
+        flex-shrink: 0;
+      }
+      .modal .track-btn {
+        display: block;
+        padding: 12px;
+        background: var(--or);
+        color: #fff;
+        font-weight: 700;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+      .modal .track-btn:hover {
+        background: #e04800;
+      }
+      .success-icon.bounce {
+        animation: successBounce 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes successBounce {
+        0% {
+          transform: scale(0.6) rotate(-10deg);
+          opacity: 0.4;
+        }
+        60% {
+          transform: scale(1.2) rotate(7deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+      }
+      .pay-burst {
+        position: relative;
+        height: 0;
+        pointer-events: none;
+      }
+      .burst-item {
+        position: absolute;
+        left: 50%;
+        top: -8px;
+        font-size: 16px;
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+        animation: burstUp 1s ease-out forwards;
+      }
+      @keyframes burstUp {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0) scale(0.5);
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--x)), calc(-70px + var(--y)))
+            scale(1.1);
+        }
+      }
+      .tap-pop {
+        outline: 2px solid rgba(255, 82, 0, 0.18);
+        outline-offset: 1px;
+      }
+      .ripple-host {
+        position: relative;
+        overflow: hidden;
+      }
+      .tap-ripple {
+        position: absolute;
+        border-radius: 999px;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.62) 0%,
+          rgba(255, 82, 0, 0.24) 58%,
+          rgba(255, 82, 0, 0) 100%
+        );
+        transform: translate(-50%, -50%) scale(0.15);
+        opacity: 0.9;
+        animation: rippleBoom 0.55s ease-out forwards;
+      }
+      @keyframes rippleBoom {
+        0% {
+          transform: translate(-50%, -50%) scale(0.15);
+          opacity: 0.85;
+        }
+        70% {
+          opacity: 0.35;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0;
+        }
+      }
+
+      /* loader */
+      .loader {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        z-index: 900;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .loader.on {
+        display: flex;
+      }
+      .spin {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 4px solid #fde8df;
+        border-top-color: var(--or);
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loader p {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--or);
+      }
+      .pay-blast-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1200;
+        overflow: hidden;
+      }
+      .blast-wave {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 140, 66, 0.7);
+        transform: translate(-50%, -50%) scale(0.2);
+        animation: blastWave 0.7s ease-out forwards;
+      }
+      @keyframes blastWave {
+        0% {
+          opacity: 0.95;
+          transform: translate(-50%, -50%) scale(0.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(24);
+        }
+      }
+      .blast-emoji {
+        position: absolute;
+        left: 50%;
+        top: 58%;
+        font-size: 22px;
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.7);
+        animation: blastEmoji 0.95s ease-out forwards;
+      }
+      @keyframes blastEmoji {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0) scale(0.65);
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--x)), calc(-200px + var(--y)))
+            scale(1.2);
+        }
+      }
+
+      @media (max-width: 780px) {
+        .page {
+          grid-template-columns: 1fr;
+        }
+        .method-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <a class="logo" href="/home">🍔 Quick<span>Bite</span></a>
+      <a class="back-btn" href="/home">← Back to Menu</a>
+      <div
+        style="
+          margin-left: auto;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 13px;
+          color: #888;
+        "
+      >
+        🔒 100% Secure Payment
+      </div>
+    </div>
+
+    <div class="page">
+      <!-- LEFT: Payment form -->
+      <div>
+        <!-- Step 1: Choose method -->
+        <div class="card" style="margin-bottom: 18px">
+          <div class="sec-title">
+            <div class="sec-num">1</div>
+            Choose Payment Method
+          </div>
+          <div class="method-grid">
+            <div class="method-btn on" id="m-card" onclick="setMethod('card')">
+              <div class="m-icon">💳</div>
+              <div class="m-label">Credit / Debit Card</div>
+              <div class="m-sub">Visa · Mastercard · RuPay</div>
+            </div>
+            <div class="method-btn" id="m-upi" onclick="setMethod('upi')">
+              <div class="m-icon">📱</div>
+              <div class="m-label">UPI</div>
+              <div class="m-sub">GPay · PhonePe · Paytm</div>
+            </div>
+            <div class="method-btn" id="m-wallet" onclick="setMethod('wallet')">
+              <div class="m-icon">👛</div>
+              <div class="m-label">Wallets</div>
+              <div class="m-sub">Paytm · Amazon Pay</div>
+            </div>
+            <div class="method-btn" id="m-cod" onclick="setMethod('cod')">
+              <div class="m-icon">💵</div>
+              <div class="m-label">Cash on Delivery</div>
+              <div class="m-sub">Pay when delivered</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Fill details -->
+        <div class="card">
+          <div class="sec-title">
+            <div class="sec-num">2</div>
+            Payment Details
+          </div>
+
+          <!-- CARD -->
+          <div id="sec-card">
+            <div class="card-preview">
+              <div class="cp-logo">💳</div>
+              <div class="cp-chip"></div>
+              <div class="cp-number" id="prev-num">•••• •••• •••• ••••</div>
+              <div class="cp-row">
+                <div>
+                  <div class="cp-label">Card Holder</div>
+                  <div class="cp-value" id="prev-name">YOUR NAME</div>
+                </div>
+                <div>
+                  <div class="cp-label">Expires</div>
+                  <div class="cp-value" id="prev-exp">MM/YY</div>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Card Number</label>
+              <input
+                type="text"
+                id="card-num"
+                placeholder="1234 5678 9012 3456"
+                maxlength="19"
+                oninput="fmtCard(this)"
+                onkeyup="updatePreview()"
+              />
+            </div>
+            <div class="field">
+              <label>Cardholder Name</label>
+              <input
+                type="text"
+                id="card-name"
+                placeholder="Name as on card"
+                oninput="
+                  document.getElementById('prev-name').textContent =
+                    this.value.toUpperCase() || 'YOUR NAME'
+                "
+              />
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Expiry Date</label>
+                <input
+                  type="text"
+                  id="card-exp"
+                  placeholder="MM/YY"
+                  maxlength="5"
+                  oninput="fmtExp(this)"
+                  onkeyup="
+                    document.getElementById('prev-exp').textContent =
+                      this.value || 'MM/YY'
+                  "
+                />
+              </div>
+              <div class="field">
+                <label>CVV</label>
+                <input
+                  type="password"
+                  id="card-cvv"
+                  placeholder="•••"
+                  maxlength="4"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- UPI -->
+          <div id="sec-upi" style="display: none">
+            <div class="upi-apps">
+              <div class="upi-app on" onclick="selUpi(this, 'GPay')">
+                <span class="upi-icon">🟢</span>Google Pay
+              </div>
+              <div class="upi-app" onclick="selUpi(this, 'PhonePe')">
+                <span class="upi-icon">🟣</span>PhonePe
+              </div>
+              <div class="upi-app" onclick="selUpi(this, 'Paytm')">
+                <span class="upi-icon">🔵</span>Paytm
+              </div>
+              <div class="upi-app" onclick="selUpi(this, 'BHIM')">
+                <span class="upi-icon">🇮🇳</span>BHIM
+              </div>
+            </div>
+            <div class="field">
+              <label>UPI ID</label>
+              <input type="text" id="upi-id" placeholder="yourname@upi" />
+            </div>
+            <p style="font-size: 12px; color: #888; margin-top: -6px">
+              e.g. 9876543210@ybl or name@oksbi
+            </p>
+          </div>
+
+          <!-- WALLETS -->
+          <div id="sec-wallet" style="display: none">
+            <div class="wallet-list">
+              <div
+                class="wallet-row on"
+                id="wal-paytm"
+                onclick="selWallet(this)"
+              >
+                <div class="radio-dot"></div>
+                <div class="wallet-icon">🔵</div>
+                <div class="wallet-info">
+                  <h4>Paytm Wallet</h4>
+                  <p>Instant payment</p>
+                </div>
+                <div class="wallet-bal">₹0 balance</div>
+              </div>
+              <div class="wallet-row" id="wal-amazon" onclick="selWallet(this)">
+                <div class="radio-dot"></div>
+                <div class="wallet-icon">🟠</div>
+                <div class="wallet-info">
+                  <h4>Amazon Pay</h4>
+                  <p>Instant payment</p>
+                </div>
+                <div class="wallet-bal">₹0 balance</div>
+              </div>
+              <div
+                class="wallet-row"
+                id="wal-freecharge"
+                onclick="selWallet(this)"
+              >
+                <div class="radio-dot"></div>
+                <div class="wallet-icon">🟡</div>
+                <div class="wallet-info">
+                  <h4>FreeCharge</h4>
+                  <p>Instant payment</p>
+                </div>
+                <div class="wallet-bal">₹0 balance</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COD -->
+          <div id="sec-cod" style="display: none">
+            <div class="cod-box">
+              <div class="cod-icon">💵</div>
+              <h4>Cash on Delivery</h4>
+              <p>
+                Pay in cash when your order arrives. Keep exact change ready.
+              </p>
+              <p
+                style="
+                  margin-top: 10px;
+                  font-size: 12px;
+                  font-weight: 600;
+                  color: #ff6d00;
+                "
+              >
+                ⚠️ Max order value ₹1,500 for COD
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Order summary -->
+      <div>
+        <div class="card" style="position: sticky; top: 80px">
+          <div class="sec-title">
+            <div class="sec-num">3</div>
+            Order Summary
+          </div>
+
+          <div class="summary-rest">
+            <div class="r-icon" id="sum-emoji">🏪</div>
+            <div>
+              <h4 id="sum-rest-name">Restaurant</h4>
+              <p id="sum-area">—</p>
+            </div>
+          </div>
+
+          <div id="sum-items"></div>
+          <hr class="sum-divider" />
+
+          <div class="sum-item">
+            <span>Subtotal</span><span id="sum-sub">₹0</span>
+          </div>
+          <div class="sum-item"><span>Delivery fee</span><span>₹40</span></div>
+          <div class="sum-item"><span>Platform fee</span><span>₹5</span></div>
+          <div class="sum-item" style="color: #16a34a; font-weight: 600">
+            <span>🎉 Savings</span><span>-₹0</span>
+          </div>
+          <hr class="sum-divider" />
+          <div class="sum-total">
+            <span>Total Amount</span
+            ><span id="sum-total" style="color: var(--or)">₹0</span>
+          </div>
+
+          <div
+            style="
+              background: #f0fdf4;
+              border-radius: 10px;
+              padding: 10px 12px;
+              margin-top: 14px;
+              font-size: 12px;
+              color: #16a34a;
+              font-weight: 600;
+            "
+          >
+            📍 Delivering to:
+            <span id="sum-area2" style="color: var(--dk)">—</span>
+          </div>
+          <div
+            style="
+              background: #eef2ff;
+              border-radius: 10px;
+              padding: 10px 12px;
+              margin-top: 10px;
+              font-size: 12px;
+              color: #4338ca;
+              font-weight: 600;
+            "
+          >
+            🏠 Address: <span id="sum-address" style="color: var(--dk)">—</span>
+          </div>
+
+          <button class="place-btn" id="pay-btn" onclick="doPayment()">
+            Pay &amp; Place Order 🚀
+          </button>
+          <div class="secure-badge">🔒 Secured by 256-bit SSL encryption</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success modal -->
+    <div class="modal-overlay" id="success-modal">
+      <div class="modal">
+        <div class="pay-burst" id="pay-burst"></div>
+        <div class="success-icon">🎉</div>
+        <h2>Order Placed!</h2>
+        <p>Your food is being prepared. Shortest delivery route found!</p>
+        <div class="order-badge">
+          <div class="oid" id="m-oid">QB0001</div>
+          <div class="ometa" id="m-meta">—</div>
+        </div>
+        <div class="route-info">
+          <div class="ri-title">⚡ Dijkstra's Shortest Route</div>
+          <div id="m-route-stops"></div>
+        </div>
+        <a class="track-btn" href="/home">🗺️ Track on Map</a>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+      <div class="spin"></div>
+      <p id="loader-msg">Processing payment…</p>
+    </div>
+    <div class="pay-blast-layer" id="pay-blast-layer"></div>
+
+    <script>
+      // ── Load pending order from sessionStorage ──
+      const pending = JSON.parse(
+        sessionStorage.getItem("qb_pending") || "null",
+      );
+      if (!pending) {
+        window.location.href = "/home";
+      }
+
+      // populate summary
+      document.getElementById("sum-rest-name").textContent =
+        pending?.restaurant_name || "—";
+      document.getElementById("sum-area").textContent =
+        pending?.restaurant_area || "—";
+      document.getElementById("sum-emoji").textContent =
+        pending?.restaurant_emoji || "🏪";
+      document.getElementById("sum-area2").textContent =
+        pending?.delivery_area || "—";
+      document.getElementById("sum-address").textContent =
+        pending?.delivery_address || "—";
+
+      const subtotal = (pending?.items || []).reduce(
+        (s, i) => s + i.price * i.qty,
+        0,
+      );
+      const total = subtotal + 45;
+      document.getElementById("sum-sub").textContent = "₹" + subtotal;
+      document.getElementById("sum-total").textContent = "₹" + total;
+      document.getElementById("pay-btn").textContent =
+        `Pay ₹${total} & Place Order 🚀`;
+
+      let itemsHTML = "";
+      (pending?.items || []).forEach((i) => {
+        itemsHTML += `<div class="sum-item"><span>${i.emoji || ""} ${i.name} ×${i.qty}</span><span>₹${i.price * i.qty}</span></div>`;
+      });
+      document.getElementById("sum-items").innerHTML = itemsHTML;
+
+      // ── Payment method state ──
+      let activeMethod = "card";
+      let activeUpi = "GPay";
+      let activeWallet = "Paytm";
+
+      function setMethod(m) {
+        activeMethod = m;
+        ["card", "upi", "wallet", "cod"].forEach((k) => {
+          document.getElementById("m-" + k).classList.toggle("on", k === m);
+          document.getElementById("sec-" + k).style.display =
+            k === m ? "block" : "none";
+        });
+      }
+
+      function selUpi(el, name) {
+        activeUpi = name;
+        document
+          .querySelectorAll(".upi-app")
+          .forEach((a) => a.classList.remove("on"));
+        el.classList.add("on");
+      }
+      function selWallet(el) {
+        document
+          .querySelectorAll(".wallet-row")
+          .forEach((r) => r.classList.remove("on"));
+        el.classList.add("on");
+        activeWallet = el.querySelector(".wallet-info h4").textContent;
+      }
+
+      // ── Card formatting ──
+      function fmtCard(inp) {
+        let v = inp.value.replace(/\D/g, "").slice(0, 16);
+        inp.value = v.match(/.{1,4}/g)?.join(" ") || v;
+        updatePreview();
+      }
+      function fmtExp(inp) {
+        let v = inp.value.replace(/\D/g, "");
+        if (v.length >= 2) v = v.slice(0, 2) + "/" + v.slice(2, 4);
+        inp.value = v;
+      }
+      function updatePreview() {
+        const n =
+          document.getElementById("card-num").value || "•••• •••• •••• ••••";
+        document.getElementById("prev-num").textContent = n
+          .padEnd(19, "•")
+          .slice(0, 19);
+      }
+
+      // ── Loader ──
+      function showLoader(msg) {
+        document.getElementById("loader-msg").textContent = msg || "Loading…";
+        document.getElementById("loader").classList.add("on");
+      }
+      function hideLoader() {
+        document.getElementById("loader").classList.remove("on");
+      }
+
+      function pulseTap(el, ev) {
+        if (!el) return;
+        el.classList.add("tap-pop");
+        setTimeout(() => el.classList.remove("tap-pop"), 220);
+        el.classList.add("ripple-host");
+        const rect = el.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        const size = Math.max(rect.width, rect.height) * 1.6;
+        const x = ev ? ev.clientX - rect.left : rect.width / 2;
+        const y = ev ? ev.clientY - rect.top : rect.height / 2;
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        el.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 560);
+        if (el.animate) {
+          el.animate(
+            [
+              {
+                transform: "scale(1) translateY(0px)",
+                filter: "brightness(1)",
+              },
+              {
+                transform: "scale(0.9) translateY(1px)",
+                filter: "brightness(1.1)",
+              },
+              {
+                transform: "scale(1.05) translateY(-1px)",
+                filter: "brightness(1.04)",
+              },
+              {
+                transform: "scale(1) translateY(0px)",
+                filter: "brightness(1)",
+              },
+            ],
+            { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
+        }
+      }
+      document.addEventListener("click", (ev) => {
+        const clickable = ev.target.closest(
+          ".method-btn,.upi-app,.wallet-row,.place-btn,.track-btn,.back-btn",
+        );
+        if (clickable) pulseTap(clickable, ev);
+      });
+
+      // ── Validate before paying ──
+      function validate() {
+        if (activeMethod === "card") {
+          const num = document
+            .getElementById("card-num")
+            .value.replace(/\s/g, "");
+          const name = document.getElementById("card-name").value.trim();
+          const exp = document.getElementById("card-exp").value;
+          const cvv = document.getElementById("card-cvv").value;
+          if (num.length < 16) return "Enter a valid 16-digit card number";
+          if (!name) return "Enter cardholder name";
+          if (exp.length < 5) return "Enter expiry date (MM/YY)";
+          if (cvv.length < 3) return "Enter CVV";
+        }
+        if (activeMethod === "upi") {
+          const uid = document.getElementById("upi-id").value.trim();
+          if (!uid.includes("@")) return "Enter a valid UPI ID (e.g. name@upi)";
+        }
+        return null;
+      }
+
+      async function doPayment() {
+        const err = validate();
+        if (err) {
+          alert("⚠️ " + err);
+          return;
+        }
+
+        // 1. Save pending order to server
+        showLoader("Saving order…");
+        const initRes = await fetch("/api/initorder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pending),
+        }).then((r) => r.json());
+        if (!initRes.ok) {
+          hideLoader();
+          alert("Session error. Please go back and try again.");
+          return;
+        }
+
+        // 2. Simulate payment processing
+        document.getElementById("loader-msg").textContent =
+          "Processing payment…";
+        await new Promise((r) => setTimeout(r, 1800));
+
+        // 3. Confirm payment → triggers Dijkstra + order creation
+        document.getElementById("loader-msg").textContent =
+          "⚡ Finding shortest delivery route…";
+        await new Promise((r) => setTimeout(r, 1200));
+
+        const last4 =
+          activeMethod === "card"
+            ? document
+                .getElementById("card-num")
+                .value.replace(/\s/g, "")
+                .slice(-4)
+            : "";
+        const payLabel = {
+          card: `Card ending ${last4}`,
+          upi: `UPI — ${activeUpi}`,
+          wallet: activeWallet,
+          cod: "Cash on Delivery",
+        }[activeMethod];
+
+        const res = await fetch("/api/confirmpayment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ payment_method: payLabel, last4 }),
+        }).then((r) => r.json());
+        hideLoader();
+
+        if (!res.ok) {
+          alert("Error: " + res.msg);
+          return;
+        }
+
+        const ord = res.order;
+        sessionStorage.removeItem("qb_pending");
+        // Let home page render the latest route card immediately after redirect.
+        sessionStorage.setItem("qb_ordered", JSON.stringify(ord));
+
+        // Show success modal
+        document.getElementById("m-oid").textContent = ord.order_id;
+        document.getElementById("m-meta").textContent =
+          `${ord.restaurant} → ${ord.delivery_area} · ${ord.distance_km} km · ~${ord.eta_mins} min · ${payLabel}`;
+
+        let stops = "";
+        ord.route_coords.forEach((c, i) => {
+          const isLast = i === ord.route_coords.length - 1;
+          stops += `<div class="ri-stop"><div class="ri-dot" style="background:${i === 0 ? "#ff5200" : isLast ? "#2563eb" : "#94a3b8"}"></div>${c.name}</div>`;
+        });
+        document.getElementById("m-route-stops").innerHTML = stops;
+        playPaymentMegaBlast();
+        playPaymentSuccessAnimation();
+        document.getElementById("success-modal").classList.add("on");
+      }
+
+      function playPaymentSuccessAnimation() {
+        const icon = document.querySelector(".success-icon");
+        if (icon) {
+          icon.classList.remove("bounce");
+          void icon.offsetWidth;
+          icon.classList.add("bounce");
+        }
+        const burst = document.getElementById("pay-burst");
+        if (!burst) return;
+        burst.innerHTML = "";
+        const emojis = ["✨", "🎉", "💫", "🪄", "⭐", "🎊"];
+        for (let i = 0; i < 14; i++) {
+          const s = document.createElement("span");
+          s.className = "burst-item";
+          s.textContent = emojis[i % emojis.length];
+          s.style.setProperty(
+            "--x",
+            `${Math.floor(Math.random() * 180) - 90}px`,
+          );
+          s.style.setProperty(
+            "--y",
+            `${Math.floor(Math.random() * 30) - 15}px`,
+          );
+          s.style.animationDelay = `${(i * 0.03).toFixed(2)}s`;
+          burst.appendChild(s);
+        }
+      }
+
+      function playPaymentMegaBlast() {
+        const layer = document.getElementById("pay-blast-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+        const wave = document.createElement("span");
+        wave.className = "blast-wave";
+        layer.appendChild(wave);
+        const icons = ["💥", "🎉", "✨", "🚀", "💳", "🎊", "⭐", "🔥"];
+        for (let i = 0; i < 26; i++) {
+          const e = document.createElement("span");
+          e.className = "blast-emoji";
+          e.textContent = icons[i % icons.length];
+          e.style.setProperty(
+            "--x",
+            `${Math.floor(Math.random() * 640) - 320}px`,
+          );
+          e.style.setProperty(
+            "--y",
+            `${Math.floor(Math.random() * 120) - 60}px`,
+          );
+          e.style.animationDelay = `${(i * 0.016).toFixed(2)}s`;
+          layer.appendChild(e);
+        }
+        setTimeout(() => {
+          layer.innerHTML = "";
+        }, 1200);
+      }
+    </script>
+  </body>
+</html>
